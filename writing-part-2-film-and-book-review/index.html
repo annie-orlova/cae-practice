@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAE Writing Trainer Master</title>
+<title>CAE Writing Part 2 — Book or Film Review</title>
 <style>
 :root{font:17px/1.65 system-ui;color:#142b2c;background:#eef5f2}*{box-sizing:border-box}body{margin:0}header{background:#123d39;color:#fff;padding:2rem max(6vw,1rem)}header p,h1{margin:0}main{max-width:940px;margin:auto;padding:1rem}section,nav,details{background:white;border:1px solid #cadbd5;border-radius:14px;padding:1rem 1.3rem;margin:1rem 0}section{scroll-margin-top:1rem}h2,h3{line-height:1.25}nav{display:flex;flex-wrap:wrap;gap:.7rem}a{color:#126c5b}button{background:#126c5b;color:white;border:0;border-radius:7px;padding:.55rem .85rem;cursor:pointer}input,select,button{font:inherit}input,select{border:1px solid #668880;border-radius:6px;padding:.28rem .4rem;color:inherit;background:#fff;max-width:100%}.phrase{width:16rem}.adverb{width:10rem}.sentence{display:block;width:100%;margin:.3rem 0 1rem}.skip,.recall{color:#226457;background:#e8f4ee;border-radius:4px;padding:0 .25rem}.right{background:#e0f6e9}.wrong{background:#fff0e9}[role=status]{display:inline-block;margin-left:.75rem}.tokens{display:block;color:#34534f}
 .synonyms select{display:block;width:min(100%,36rem);min-height:3.1rem;margin:.4rem 0 1rem;padding:.5rem .75rem}
@@ -35,8 +35,21 @@
 button:disabled{cursor:default;opacity:.55}
 .secondary{color:#123d39;background:#e8f4ee}
 .set-cover{display:grid;grid-template-columns:105px minmax(0,1fr);gap:1rem;align-items:start;margin:1rem 0}.set-cover img{width:105px;height:155px;object-fit:contain;border-radius:8px;background:#eef5f2}.set-cover h2{margin:0}.set-cover p,.local-note{font-size:.85rem}.set-cover p{margin:.5rem 0}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b9822e;outline-offset:3px}
+
+header{background:#263e3b}header h1{max-width:1000px;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2;margin:.4rem 0}main{max-width:1040px}.nav-label{font-size:.83rem;font-weight:700;letter-spacing:.04em;color:#6b453a;margin:1.4rem 0 -.5rem}.exercise-label{color:#665082}
+#report-nav{background:#fff5ee;border-color:#e7c7b9;gap:.55rem}
+#report-nav button[aria-pressed=false]{background:#f4dfd4;color:#6e3728;border:1px solid #dcb4a2}
+#report-nav button[aria-pressed=true]{background:#a74e37;color:white;border:1px solid #8e3d2a;box-shadow:0 2px 0 #773d2b}
+#report-nav button:hover{background:#e8c2b1;color:#542a20}
+.exercise-nav{background:#f6f1fc;border-color:#d8c8ed;gap:.5rem;padding:.8rem}
+.exercise-nav button{background:#e8ddf5;color:#5a387b;border:1px solid #c6b0e1;font-size:.92rem;text-align:left;line-height:1.35}
+.exercise-nav button[aria-selected=true]{background:#8660ad;color:white;border-color:#704b97;box-shadow:0 2px 0 #593c79}
+.exercise-nav button:hover{background:#d8c5ed;color:#42265d}
+.exercises>section{margin-top:.7rem;border-top:4px solid #b597d5;min-height:180px}
+.exercise-nav button:focus-visible{outline:3px solid #513072;outline-offset:3px}
+@media(max-width:600px){.exercise-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.exercise-nav button{width:100%;font-size:.8rem;padding:.55rem}.nav-label{margin-left:.1rem}#report-nav button{font-size:.88rem}}
 </style>
-<header><p id="trainer-part"></p><h1 id="trainer-title">CAE Writing Trainer Master</h1><p>Choose a set and practise its language</p></header>
+<header><p id="trainer-part"></p><h1 id="trainer-title">CAE Writing Part 2 — Book or Film Review</h1><p>Choose a film or book, then open an exercise tab</p></header>
 <main>
 <section aria-labelledby="profile-heading">
 <h2 id="profile-heading">Practice profile</h2><p class="local-note">A name-based local profile: saved on this browser, without a password or cross-device synchronisation. This version uses a separate progress record from the earlier Review Studio.</p>
@@ -52,8 +65,8 @@ button:disabled{cursor:default;opacity:.55}
 </section>
 <div id="practice" hidden>
 <details open><summary>My progress</summary><div class="progress-scroll" id="progress"></div></details>
-<nav id="report-nav" aria-label="Practice sets"></nav><div id="panels"></div><template id="report-panel"><div class="set-cover"></div><div class="report-toolbar"><button type="button" class="secondary restart">Start set again</button></div><details><summary>Exam task</summary><p class="prompt"></p></details>
-<nav aria-label="Exercises" class="exercise-nav"></nav>
+<p class="nav-label">1 · Choose a film or book</p><nav id="report-nav" aria-label="Films and books"></nav><div id="panels"></div><template id="report-panel"><div class="set-cover"></div><div class="report-toolbar"><button type="button" class="secondary restart">Start set again</button></div><details><summary>Exam task</summary><p class="prompt"></p></details>
+<p class="nav-label exercise-label">2 · Choose an exercise</p><nav aria-label="Exercises" class="exercise-nav" role="tablist"></nav>
 <div class="exercises"></div>
 <details><summary>Read the full model text</summary><div class="model"></div></details></template>
 </div>
@@ -946,8 +959,8 @@ Do not put raw HTML in the content block. Leave the interactive script intact.
 const config = JSON.parse(document.querySelector('#trainer-content').textContent);
 const sets = config.sets;
 const genre = config.genre;
-document.title = 'CAE Writing · '+genre+' Trainer';
-document.querySelector('#trainer-title').textContent = genre+' Trainer';
+document.title = 'CAE Writing Part 2 — Book or Film Review';
+document.querySelector('#trainer-title').textContent = 'CAE Writing Part 2 — Book or Film Review';
 document.querySelector('#trainer-part').textContent = 'C1 Advanced · Writing Part '+config.part;
 const normalise = s => s.trim().toLowerCase().replace(/[.,!?]+$/, '').replace(/\s+/g,' ');
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1023,9 +1036,35 @@ const activities = [
  ['5','Unjumble the sentences','Click the chunks in order. Click a chunk in your sentence to return it and change the order.','<ol>'+jumbles.map(sentenceExercise).join('')+'</ol>'],
  ['6','Recall aloud','Read the text aloud and reconstruct the missing phrases and adverbs from memory.', '<div class="recall-controls"><button type="button" data-level="easy" aria-pressed="true">1 · Fewer gaps</button><button type="button" data-level="hard" aria-pressed="false">2 · More gaps</button></div><div class="recall-text">'+renderText(text,'recall-easy')+'</div>' ]
 ];
-panel.querySelector('.exercise-nav').innerHTML=activities.map(([n,title])=>'<a href="#task-'+index+'-'+n+'">'+n+'. '+title+'</a>').join('');
-panel.querySelector('.exercises').innerHTML=activities.map(([n,title,instruction,body])=>'<section id="task-'+index+'-'+n+'"><h2>'+n+'. '+title+'</h2><p>'+instruction+'</p>'+body+(n==='6'?'<button type="button" class="recall-done">Mark this round as practised</button><span role="status"></span>':'<button type="button" class="check">Check answers</button><span role="status"></span>')+'</section>').join('');
+panel.querySelector('.exercise-nav').innerHTML=activities.map(([n,title])=>'<button type="button" role="tab" id="tab-'+index+'-'+n+'" aria-controls="task-'+index+'-'+n+'" aria-selected="'+(n==='1')+'" tabindex="'+(n==='1'?'0':'-1')+'" data-exercise="'+n+'">'+n+'. '+title+'</button>').join('');
+panel.querySelector('.exercises').innerHTML=activities.map(([n,title,instruction,body])=>'<section id="task-'+index+'-'+n+'" role="tabpanel" aria-labelledby="tab-'+index+'-'+n+'"'+(n==='1'?'':' hidden')+'><h2>'+n+'. '+title+'</h2><p>'+instruction+'</p>'+body+(n==='6'?'<button type="button" class="recall-done">Mark this round as practised</button><span role="status"></span>':'<button type="button" class="check">Check answers</button><span role="status"></span>')+'</section>').join('');
 panel.querySelector('.model').innerHTML=renderText(text,'model');
+const exerciseTabs = [...panel.querySelectorAll('[data-exercise]')];
+function activateExercise(number, focus = false) {
+  for (const button of exerciseTabs) {
+    const active = button.dataset.exercise === String(number);
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) button.focus();
+  }
+  for (const section of panel.querySelectorAll('.exercises > section')) {
+    section.hidden = section.id !== 'task-'+index+'-'+number;
+  }
+}
+exerciseTabs.forEach((button, position) => {
+  button.addEventListener('click', () => activateExercise(button.dataset.exercise));
+  button.addEventListener('keydown', event => {
+    let next = position;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (position+1)%exerciseTabs.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (position+exerciseTabs.length-1)%exerciseTabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = exerciseTabs.length-1;
+    else return;
+    event.preventDefault();
+    activateExercise(exerciseTabs[next].dataset.exercise, true);
+  });
+});
+
 for (const section of panel.querySelectorAll('section')) {
   const button=section.querySelector('.check');
   const task = Number(section.id.split('-').at(-1)) - 1;
