@@ -572,7 +572,7 @@ function installPractice(set, section) {
     panel.querySelector('#jump-word').onchange = event => { index = Number(event.target.value); save(); draw(); panel.querySelector('#jump-word').focus(); };
     panel.querySelector('#restart-word').onclick=()=>{delete saved[pilotMode === 'typing' ? 'typed' : pilotMode][index];save();draw();};
   }
-  app.onkeydown = event => {
+  document.onkeydown = event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey ||
         !['anagram', 'typing'].includes(pilotMode) ||
         profileMenu.open || event.target.closest('select, [contenteditable]')) return;
