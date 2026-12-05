@@ -572,6 +572,41 @@ function installPractice(set, section) {
     panel.querySelector('#jump-word').onchange = event => { index = Number(event.target.value); save(); draw(); panel.querySelector('#jump-word').focus(); };
     panel.querySelector('#restart-word').onclick=()=>{delete saved[pilotMode === 'typing' ? 'typed' : pilotMode][index];save();draw();};
   }
+  app.onkeydown = event => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey ||
+        !['anagram', 'typing'].includes(pilotMode) ||
+        profileMenu.open || event.target.closest('select, [contenteditable]')) return;
+
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const field = event.target.closest('input, textarea');
+    if (direction) {
+      if (event.shiftKey || (field && field.id !== 'typed-word')) return;
+      if (field && !event.altKey) {
+        const edge = direction < 0 ? 0 : field.value.length;
+        if (field.selectionStart !== edge || field.selectionEnd !== edge) return;
+      }
+      event.preventDefault();
+      const destination = index + direction;
+      if (destination < 0 || destination >= items.length) return;
+      index = destination;
+      save();
+      draw();
+      if (pilotMode === 'typing') panel.querySelector('#typed-word').focus();
+      else tabs.querySelector('[aria-pressed="true"]').focus();
+      return;
+    }
+
+    if (pilotMode !== 'anagram' || field || event.altKey || event.repeat ||
+        !/^[a-z-]$/i.test(event.key)) return;
+    const letter = event.key.toLowerCase();
+    const tile = [...panel.querySelectorAll('.letter-bank button:not(:disabled)')]
+      .find(button => button.getAttribute('aria-label') === (letter === '-' ? 'Hyphen' : 'Letter ' + letter));
+    if (tile) {
+      event.preventDefault();
+      tile.click();
+    }
+  };
+
   tabs.addEventListener('click', event => {
     const button = event.target.closest('[data-mode]');
     if (!button || pilotMode === button.dataset.mode) return;
