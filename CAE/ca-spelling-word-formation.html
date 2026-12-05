@@ -149,6 +149,11 @@ footer { border-top: 1px solid var(--line); color: var(--muted); padding: 1.1rem
   .profile { max-width:none }
   [data-theme="winter"] body { background-attachment:scroll }
 }
+.set-nav { align-items:flex-start }
+.set-nav a { display:grid; gap:.45rem; width:min(100%, 15rem) }
+.set-progress { display:grid; gap:.22rem; font-size:.86rem }
+.set-progress-row { display:flex; justify-content:space-between; gap:.6rem }
+.set-progress-row strong { white-space:nowrap; font-variant-numeric:tabular-nums }
 </style>
 </head>
 <body>
@@ -278,6 +283,32 @@ document.querySelector('#profile-form').addEventListener('submit', event => {
   selectProfile(id);
 });
 
+function activityProgress(set) {
+  const saved = read(keyFor(set + '-spelling-pilot'), {});
+  const checked = recordFor(set).last?.answers;
+  const items = exercises[set];
+  const matches = (answers, value) =>
+    answers.some(answer => normalize(answer) === normalize(value ?? ''));
+  return {
+    anagram: items.filter((item, index) => saved.anagram?.[index] === item[4][0].length).length,
+    typing: items.filter((item, index) => matches(item[4], saved.typed?.[index])).length,
+    quiz: items.filter((item, index) => saved.quiz?.[index] === item[4][0]).length,
+    formation: items.filter((item, index) => matches(item[4], checked?.[index])).length
+  };
+}
+
+function progressMarkup(set, section, progress = activityProgress(set)) {
+  return activityModes(section).map(([mode, label]) =>
+    `<span class="set-progress-row"><span>${label}</span> <strong>${progress[mode]} / ${exercises[set].length}</strong></span>`
+  ).join('');
+}
+
+function activityModes(section) {
+  return section === 'spelling'
+    ? [['quiz','Quiz'],['anagram','Anagram'],['typing','Type the word']]
+    : [['anagram','Anagram'],['typing','Type the word'],['formation','Word Formation']];
+}
+
 function setView(set, section) {
   const available = sectionSets(section);
   const items = exercises[set];
@@ -289,7 +320,7 @@ function setView(set, section) {
     <h1 tabindex="-1">${sections[section]}</h1>
     <nav class="practice-tabs set-nav" aria-label="Practice sets">
       ${Array.from({length:Math.max(3, available.length)}, (_, i) =>
-        available[i] ? `<a href="#${available[i]}" ${set === available[i] ? 'aria-current="page"' : ''}>Set ${i+1}</a>`
+        available[i] ? `<a href="#${available[i]}" ${set === available[i] ? 'aria-current="page"' : ''}><strong>Set ${i+1}</strong><span class="set-progress" data-set-progress="${available[i]}">${progressMarkup(available[i], section)}</span></a>`
           : `<button type="button" disabled>Set ${i+1}</button>`).join('')}
     </nav>
     <form id="exercise-form" autocomplete="off">
@@ -457,22 +488,17 @@ function installPractice(set, section) {
   saved.quizOptions = saved.quizOptions || {};
   function save() { positions[pilotMode] = index; saved.positions = positions; write(saveKey, saved); }
   function updateTracker() {
-    let completed = 0;
-    if(pilotMode === 'anagram') completed = items.filter((r,i)=>(saved.anagram[i]||0)===r[4][0].length).length;
-    else if(pilotMode === 'typing') completed = items.filter((r,i)=>r[4].some(w=>normalize(w)===normalize(saved.typed[i]||''))).length;
-    else if (pilotMode === 'quiz') completed = items.filter((r,i) => saved.quiz[i] === r[4][0]).length;
-    else {const record=recordFor(set);completed=record.last ? record.last.answers.filter((v,i)=>items[i][4].some(w=>normalize(w)===normalize(v))).length : 0;}
-    tracker.textContent = `Completed ${completed} / ${items.length}`;
+    const progress = activityProgress(set);
+    tracker.textContent = `Completed ${progress[pilotMode]} / ${items.length}`;
+    const card = app.querySelector('[data-set-progress="' + set + '"]');
+    card.innerHTML = progressMarkup(set, section, progress);
   }
   form.addEventListener('submit',updateTracker);
   form.addEventListener('input',updateTracker);
   form.querySelector('#clear-set').addEventListener('click',updateTracker);
   function drawTabs() {
     updateTracker();
-    const modes = section === 'spelling'
-      ? [['quiz','Quiz'],['anagram','Anagram'],['typing','Type the word']]
-      : [['anagram','Anagram'],['typing','Type the word'],['formation','Word Formation']];
-    tabs.innerHTML = modes.map(([mode,label]) => `<button type="button" data-mode="${mode}" aria-pressed="${pilotMode === mode}">${label}</button>`).join('');
+    tabs.innerHTML = activityModes(section).map(([mode,label]) => `<button type="button" data-mode="${mode}" aria-pressed="${pilotMode === mode}">${label}</button>`).join('');
     form.hidden = pilotMode !== 'formation';
     panel.hidden = pilotMode === 'formation';
   }
