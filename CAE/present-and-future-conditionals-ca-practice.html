@@ -2,13 +2,14 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Present and Future Conditionals CA Practice</title>
+<title>CAE Conditionals Practice</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3ef;color:#182c27;font:17px/1.55 system-ui,sans-serif}main{max-width:900px;margin:7vh auto;padding:0 20px}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:10px 0 24px}section{background:white;border:1px solid #cbd9d1;border-radius:18px;padding:clamp(18px,5vw,36px)}#progress{color:#426259;font-size:14px}h2{font-size:21px;margin:8px 0}#prompt{white-space:pre-line}input[type=text]{width:100%;padding:12px;border:1px solid #79948b;border-radius:8px;font:inherit}label{display:block;border:1px solid #cbd9d1;padding:9px 12px;margin:8px 0;border-radius:8px;cursor:pointer}input[type=radio]{margin-right:9px}button{font:inherit;padding:8px 14px;border:1px solid #1c584a;border-radius:8px;background:white;color:#1c584a;cursor:pointer}.primary{background:#1c584a;color:white}button:disabled{opacity:.5;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#feedback:empty{display:none}#feedback{background:#eef3ef;padding:12px;border-radius:8px}li{margin-bottom:12px}[hidden]{display:none!important}
 
-#sheet fieldset{border:0;border-bottom:1px solid #d9e5df;margin:0;padding:0 0 12px;min-width:0}
-#sheet fieldset+fieldset{margin-top:16px}#sheet legend{font-weight:600;padding:0}
+:is(#sheet,#third-sheet,#wish-sheet,#mixed-wish-sheet,#review-sheet) fieldset{border:0;border-bottom:1px solid #d9e5df;margin:0;padding:0 0 12px;min-width:0}
+:is(#sheet,#third-sheet,#wish-sheet,#mixed-wish-sheet,#review-sheet) fieldset+fieldset{margin-top:16px}:is(#sheet,#third-sheet,#wish-sheet,#mixed-wish-sheet,#review-sheet) legend{font-weight:600;padding:0}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.choices label{margin:0}
+.choices label:has(input:checked){outline:2px solid #79948b;outline-offset:-2px}
 .choices .correct{background:#e4f4e9;border-color:#1c584a}.choices .incorrect{background:#fcebea;border-color:#a74646}
 .note{font-size:15px;margin:8px 0 0}.note:empty{display:none}
 </style>
@@ -17,16 +18,125 @@ nav,.profile,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}nav
 .profile input{width:auto;max-width:100%}.profile p{flex-basis:100%;margin:0}
 article{padding:16px 0;border-bottom:1px solid #d9e5df}article p{margin:0 0 8px}
 article input[type=text]{max-width:440px}.note{margin-top:8px!important}
+
+:is(#theory,#third-theory,#wish-theory,#mixed-wish-theory){background:white;border:1px solid #cbd9d1;border-radius:12px;padding:14px 18px;margin:18px 0}
+summary{cursor:pointer;font-weight:650}dt{font-weight:650;margin-top:12px}dd{margin:4px 0 0}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px;border-bottom:1px solid #cbd9d1;vertical-align:top}
+@media(max-width:480px){main{margin:3vh auto;padding:0 12px}.choices label{width:100%}button{min-height:44px}}
+#topics{border-bottom:1px solid #cbd9d1;padding-bottom:12px;margin-bottom:24px}
+
+.answer-correct{color:#17643e;font-weight:650}
+.answer-incorrect{color:#851b3e;font-weight:650}
+article input.answer-correct{border-color:#17643e;background:#eff9f2}
+article input.answer-incorrect{border-color:#851b3e;background:#fdf0f4}
+article .note{overflow-wrap:anywhere}
+@media(max-width:600px){
+  main{margin:16px auto;padding:0 12px}
+  button,.choices label{min-height:44px}
+  .choices label{width:100%;display:flex;align-items:center}
+  .choices input{flex-shrink:0}
+  .profile label{flex-basis:100%;margin:0;border:0;padding:0}
+  .profile input{flex:1;min-width:0;font-size:16px}
+  #topics button{flex:1 1 130px}
+  :is(#sets,#third-sets,#wish-sets,#mixed-wish-sets,#review-sets,#parts,#third-parts,#wish-parts,#mixed-wish-parts,#review-parts) button{flex:1}
+  article input[type=text]{max-width:none}
+  #third-theory td{overflow-wrap:anywhere}
+  summary{min-height:44px;padding:8px 0}
+  #wish-sets button:last-child{flex-basis:100%}
+}
+main section .meaning-question legend{font-weight:400}
+.meaning-question legend strong{font-weight:750;color:#164b3c;background:#e8f4ec}
+
+.progress-badge{display:block;font-size:.75em;margin-top:3px;white-space:nowrap}
+.topic-progress{margin:0 0 12px;font-size:.9em;color:#36594e}
+:root, :root[data-topic="present"], #topics button[data-page="present"] {
+  --tint:#edf5ef;
+  --accent:#426553;
+  --edge:#bdd3c3;
+}
+:root[data-topic="third"], #topics button[data-page="third"] {
+  --tint:#f2eef8;
+  --accent:#635477;
+  --edge:#d5cae3;
+}
+:root[data-topic="wish"], #topics button[data-page="wish"] {
+  --tint:#f8eff4;
+  --accent:#76556c;
+  --edge:#e1cad8;
+}
+:root[data-topic="mixed-wish"], #topics button[data-page="mixed-wish"] {
+  --tint:#eef4f9;
+  --accent:#4f647a;
+  --edge:#c7d7e5;
+}
+:root[data-topic="review"], #topics button[data-page="review"] {
+  --tint:#f3edf4;
+  --accent:#6c526a;
+  --edge:#d7c7d9;
+}
+:root{--ink:#283034;--line:#e4e6e8;--panel:#fff}
+body{background:#fff;color:var(--ink)}
+h1{color:var(--ink)}
+section,
+:is(#theory,#third-theory,#wish-theory,#mixed-wish-theory){
+  background:var(--panel);
+  border-color:var(--line);
+}
+section{box-shadow:0 4px 18px #252a3010}
+:is(#theory,#third-theory,#wish-theory,#mixed-wish-theory) summary{color:var(--accent)}
+.topic-progress,#progress{background:#fff;color:#565e64}
+:is(#sheet,#third-sheet,#wish-sheet,#mixed-wish-sheet,#review-sheet) fieldset,
+article,th,td,#topics{border-color:var(--line)}
+input[type=text],button,label{
+  color:var(--ink);
+  background:var(--panel);
+  border-color:var(--line);
+}
+.profile label{background:transparent}
+input[type=radio]{accent-color:var(--accent)}
+.choices label{background:var(--panel)}
+.choices label:has(input:checked){outline-color:var(--edge)}
+button{color:var(--accent)}
+button:hover,.choices label:hover{background:var(--tint)}
+button[aria-pressed=true],button.primary,
+button[aria-pressed=true]:hover,button.primary:hover{
+  background:var(--tint);
+  border-color:var(--edge);
+  color:var(--ink);
+}
+#topics button{background:#fff;border-color:var(--line);font-weight:650}
+#topics button:hover{background:var(--tint)}
+#topics button[aria-pressed=true]{
+  background:var(--tint);
+  border-color:var(--edge);
+  color:var(--ink);
+  box-shadow:inset 0 -2px var(--edge);
+}
+:where(button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.meaning-question legend strong{color:var(--ink);background:var(--tint);border-radius:3px}
+.choices label.correct,.choices label.correct:hover{background:#e4f4e9;border-color:#1c584a}
+.choices label.incorrect,.choices label.incorrect:hover{background:#fcebea;border-color:#851b3e}
 </style>
+
 <main>
-<h1>Present and Future Conditionals CA Practice</h1>
 <form class="profile" id="profile">
-<label for="name">Local profile</label>
+<label for="name">Name (optional)</label>
 <input id="name" type="text" maxlength="50" required placeholder="Your name">
 <button class="primary">Sign in</button>
-<button type="button" id="sign-out" hidden>Sign out</button>
+<button type="button" id="sign-out" hidden>Continue as guest</button>
 <p id="profile-status" role="status"></p>
 </form>
+<p class="note">Progress counts submitted answers. Scores show how many were correct.</p>
+<nav id="topics" aria-label="Conditional topics">
+<button type="button" aria-controls="present-page" aria-pressed="true" data-page="present" aria-label="First &amp; Second Conditionals" aria-describedby="present-progress-badge">First &amp; Second Conditionals<small id="present-progress-badge" class="progress-badge"></small></button>
+<button type="button" aria-controls="third-page" aria-pressed="false" data-page="third" aria-label="Third Conditional" aria-describedby="third-progress-badge">Third Conditional<small id="third-progress-badge" class="progress-badge"></small></button>
+<button type="button" aria-controls="wish-page" aria-pressed="false" data-page="wish" aria-label="Past Regrets &amp; Preferences" aria-describedby="wish-progress-badge">Past Regrets &amp; Preferences<small id="wish-progress-badge" class="progress-badge"></small></button>
+<button type="button" aria-controls="mixed-wish-page" aria-pressed="false" data-page="mixed-wish" aria-label="Wish &amp; If Only · Mixed Time" aria-describedby="mixed-wish-progress-badge">Wish &amp; If Only · Mixed Time<small id="mixed-wish-progress-badge" class="progress-badge"></small></button>
+<button type="button" aria-controls="review-page" aria-pressed="false" data-page="review" aria-label="Mixed Review" aria-describedby="review-progress-badge">Mixed Review<small id="review-progress-badge" class="progress-badge"></small></button>
+</nav>
+<div id="present-page">
+<h1>Present and Future Conditionals CA Practice</h1>
+<p id="progress" class="topic-progress" role="status"></p>
 <nav id="sets" aria-label="Sets"></nav>
 <nav id="parts" aria-label="Parts"></nav>
 <section id="sheet">
@@ -38,8 +148,301 @@ article input[type=text]{max-width:440px}.note{margin-top:8px!important}
 <div class="actions"><button class="primary">Check answers</button><button type="button" id="clear">Clear this part</button></div>
 </form>
 </section>
+</div>
+<div id="third-page" hidden>
+<h1>Third Conditional · CAE Practice</h1>
+
+<details open id="third-theory">
+<summary>Grammar reference · function, form and example</summary>
+<p>Third conditionals imagine a different past. The condition and its result both refer to the past.</p>
+<dl>
+<dt>Present an expected alternative result</dt>
+<dd><b>If + had (not) + past participle, would (not) have + past participle.</b> If the team had verified its sources, it would not have published the claim.</dd>
+<dt>Speculate about a possible result</dt>
+<dd><b>Might (not) have + past participle.</b> If we had interviewed another witness, we might have uncovered more evidence.</dd>
+<dt>Show what would have been possible</dt>
+<dd><b>Could (not) have + past participle.</b> If we had received permission, we could have consulted the archive. Here <em>could have</em> means <em>would have been able to</em>.</dd>
+<dt>Express the same condition with formal inversion</dt>
+<dd><b>Had + subject + (not) + past participle.</b> Had they checked their sources, they would have spotted the error. Had they <b>not</b> checked their sources, they would have published the error. Omit <em>if</em> and place <em>not</em> after the subject.</dd>
+<dt>Imagine the past without a factor that actually existed</dt>
+<dd><b>If it hadn’t been for / Had it not been for / But for + noun phrase.</b> All three can introduce something that helped or something that got in the way. <em>But for</em> is more formal and can also refer to the present. The result clause and context establish the time.</dd>
+</dl>
+<table>
+<thead><tr><th>Form</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>If it hadn’t been for</td><td>If it hadn’t been for the grant, we couldn’t have carried out the study.</td></tr>
+<tr><td>Had it not been for</td><td>Had it not been for the grant, we couldn’t have carried out the study.</td></tr>
+<tr><td>But for</td><td>But for the grant, we couldn’t have carried out the study.</td></tr>
+</tbody>
+</table>
+<p><b>An obstacle:</b> But for the technical fault, we would have collected all the data.</p>
+<p><b>Time check:</b> If we’d collected the data, we <em>would have finished yesterday</em> (third). If we’d collected the data, we <em>would be ready now</em> (mixed).</p>
+<p class="note"><em>Ready for C1 Advanced Student’s Book</em>, Units 1–5 vocabulary and Unit 3 grammar (pp. 41 and 218). Practice sentences are original.</p>
+</details>
+<p id="third-progress" class="topic-progress" role="status"></p>
+<nav id="third-sets" aria-label="Sets"></nav>
+<nav id="third-parts" aria-label="Parts"></nav>
+<section id="third-sheet">
+<h2 id="third-title" tabindex="-1"></h2>
+<p id="third-directions"></p>
+<form id="third-exercise">
+<div id="third-items"></div>
+<p id="third-result" role="status"></p>
+<div class="actions"><button class="primary">Check answers</button><button type="button" id="third-clear">Clear this part</button></div>
+</form>
+</section>
+</div>
+<div id="wish-page" hidden>
+<h1>Past Regrets &amp; Preferences</h1>
+
+<details open id="wish-theory">
+<summary>Grammar reference · function, form and example</summary>
+<p><strong>Past regrets and preferences.</strong> The decision has already been made. The speaker looks back and imagines a different action or choice.</p>
+<dl>
+<dt>Express regret or a stronger emotional wish</dt>
+<dd><b>wish / if only + subject + had (not) + past participle</b><br>I accepted the offer too quickly. <i>I wish I hadn’t accepted it so quickly.</i> / <i>If only I hadn’t accepted it so quickly!</i></dd>
+<dt>Say what you would have liked or preferred to do</dt>
+<dd><b>would like / prefer + (not) to have + past participle</b><br><i>I’d like to have consulted the original sources.</i> / <i>I’d prefer not to have submitted the report so early.</i></dd>
+<dt>State a preference about your own action</dt>
+<dd><b>would rather / sooner + (not) have + past participle</b><br><i>I’d rather have waited for a reply.</i> / <i>I’d sooner not have accepted the offer.</i></dd>
+<dt>State a preference about another person’s action</dt>
+<dd><b>would rather / sooner + subject + had (not) + past participle</b><br><i>I’d rather you had told me about the delay.</i> / <i>I’d sooner you hadn’t mentioned it in public.</i></dd>
+<dt>Evaluate a past decision or express criticism</dt>
+<dd><b>should (not) have + past participle</b><br><i>I should have checked the sources.</i> / <i>You shouldn’t have discussed it in public.</i></dd>
+</dl>
+<p><b>Compare the fixed patterns:</b> <i>I’d prefer <b>to have waited</b></i> → <i>I’d rather <b>have waited</b></i> → <i>I’d rather <b>you had waited</b></i>.</p>
+<p><b>Third conditional link:</b> <i>I wish I had checked the figures</i> expresses regret. <i>If I had checked the figures, I might have spotted the error</i> imagines the result of a different decision.</p>
+
+<details>
+<summary>Negative forms and inversion</summary>
+<dl>
+<dt>Wish / if only</dt><dd><i>I wish I <b>hadn’t left</b> early.</i> / <i>If only I <b>hadn’t left</b> early!</i></dd>
+<dt>Would like / prefer</dt><dd><i>I’d like <b>not to have left</b> early.</i> / <i>I’d prefer <b>not to have left</b> early.</i></dd>
+<dt>Would rather / sooner</dt><dd><i>I’d rather <b>not have left</b> early.</i> / <i>I’d sooner <b>not have left</b> early.</i> For another person: <i>I’d rather you <b>hadn’t left</b> early.</i></dd>
+<dt>Should have</dt><dd><i>I <b>shouldn’t have left</b> early.</i> A speaker may also use this form to criticise someone else’s decision.</dd>
+<dt>Formal inversion in a third conditional</dt><dd><i>If I had stayed, I might have heard the announcement.</i> → <i><b>Had I stayed</b>, I might have heard the announcement.</i><br><i>If I hadn’t left early, I might have heard it.</i> → <i><b>Had I not left</b> early, I might have heard it.</i> <b>Not</b> follows the subject. Inversion applies to the <i>if</i>-clause of the conditional. Related forms include <i>Had it not been for the delay …</i> and <i>But for the delay …</i></dd>
+</dl>
+</details>
+<details>
+<summary>Worked Part 4 example</summary>
+<p>I regret accepting the first offer so quickly. <b>WISH</b><br>I __ the first offer so quickly.</p>
+<ol>
+<li><b>Who?</b> I accepted the offer.</li>
+<li><b>What happened?</b> I did accept it. The regret imagines the opposite, so the gap needs a negative.</li>
+<li><b>Which form?</b> WISH + subject + past perfect, because the action is complete.</li>
+<li><b>Does it fit?</b> <strong>wish I had not accepted</strong> is five words and keeps WISH unchanged.</li>
+</ol>
+</details>
+<p class="note"><i>Ready for C1 Advanced Student’s Book</i>, Unit 3 grammar (pp. 41, 218–219) and vocabulary from Units 1–6. Practice items are original.</p>
+</details>
+<p id="wish-progress" class="topic-progress" role="status"></p>
+<nav id="wish-sets" aria-label="Sets"></nav>
+<nav id="wish-parts" aria-label="Parts"></nav>
+<section id="wish-sheet">
+<h2 id="wish-title" tabindex="-1"></h2>
+<p id="wish-directions"></p>
+<form id="wish-exercise">
+<div id="wish-items"></div>
+<p id="wish-result" role="status"></p>
+<div class="actions"><button class="primary">Check answers</button><button type="button" id="wish-clear">Clear this part</button></div>
+</form>
+</section>
+</div>
+<div id="mixed-wish-page" hidden>
+<h1>Wish &amp; If Only · Mixed Time</h1>
+
+<details open id="mixed-wish-theory">
+<summary>Grammar reference · function, time and form</summary>
+<dl>
+<dt>A present state or situation you want to be different</dt>
+<dd><b>wish / if only + subject + past simple</b><br><i>I wish my morning commute were shorter.</i> The commute is long now. With <i>be</i>, <i>were</i> is the more formal choice. <i>Was</i> is also common with <i>I/he/she/it</i>.</dd>
+<dt>Regret about a finished past event</dt>
+<dd><b>wish / if only + subject + past perfect</b><br><i>If only I hadn’t got sidetracked during yesterday’s meeting!</i> I did get sidetracked. For a missed action: <i>I wish I’d swotted up before the exam.</i></dd>
+<dt>An ability, opportunity or possibility you want now or in the future</dt>
+<dd><b>wish / if only + subject + could + verb</b><br><i>I wish I could signpost my conclusions more clearly.</i> / <i>If only I could attend tomorrow!</i> For a missed past opportunity, use <i>I wish I’d been able to attend.</i></dd>
+<dt>A change you want to see, often because something keeps happening</dt>
+<dd><b>wish / if only + subject + would(n’t) + verb</b><br><i>I wish you wouldn’t interrupt me.</i> / <i>If only the car would stop going wrong!</i> With a state, use the past simple: <i>I wish I knew the answer.</i></dd>
+</dl>
+<p><b>If only</b> often adds emphasis. <b>I’d checked</b> means <i>I had checked</i>; <b>you’d stop</b> means <i>you would stop</i>. Look at the verb after <i>’d</i>.</p>
+<p><b>Part 4 check:</b> Identify who acts, when it happens, what actually happens, and whether you want a different state, a different past outcome, an opportunity or a change in behaviour.</p>
+<p class="note">Grammar focus based on <i>Ready for C1 Advanced Student’s Book</i>, Unit 3, and Swan, <i>Practical English Usage</i>, §242. Vocabulary recycled from your Quizlet lists.</p>
+</details>
+<p id="mixed-wish-progress" class="topic-progress" role="status"></p>
+<nav id="mixed-wish-sets" aria-label="Sets"></nav>
+<nav id="mixed-wish-parts" aria-label="Parts"></nav>
+<section id="mixed-wish-sheet">
+<h2 id="mixed-wish-title" tabindex="-1"></h2>
+<p id="mixed-wish-directions"></p>
+<form id="mixed-wish-exercise">
+<div id="mixed-wish-items"></div>
+<p id="mixed-wish-result" role="status"></p>
+<div class="actions"><button class="primary">Check answers</button><button type="button" id="mixed-wish-clear">Clear this part</button></div>
+</form>
+</section>
+</div>
+<div id="review-page" hidden>
+<h1>Conditionals · Mixed Review</h1>
+<p id="review-progress" class="topic-progress" role="status"></p>
+<nav id="review-sets" aria-label="Sets"></nav>
+<nav id="review-parts" aria-label="Parts"></nav>
+<section id="review-sheet">
+<h2 id="review-title" tabindex="-1"></h2>
+<p id="review-directions"></p>
+<form id="review-exercise">
+<div id="review-items"></div>
+<p id="review-result" role="status"></p>
+<div class="actions"><button class="primary">Check answers</button><button type="button" id="review-clear">Clear this part</button></div>
+</form>
+</section>
+</div>
 </main>
 <script>
+"use strict";
+
+const emptyState = () => ({set:0,part:0,work:{}});
+const activeProfileKey = "cae-conditionals:active-profile";
+const profileForm = document.getElementById("profile");
+const nameInput = document.getElementById("name");
+const guestButton = document.getElementById("sign-out");
+const status = document.getElementById("profile-status");
+let storageOK = true;
+function readStorage(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { storageOK = false; return fallback; }
+}
+function writeStorage(key,value) {
+  try { localStorage.setItem(key,JSON.stringify(value)); }
+  catch { storageOK = false; }
+}
+let activeProfile = readStorage(activeProfileKey,
+  readStorage("present-continuous-cae-v1:active","") ||
+  readStorage("third-conditional-mixed-cae-v1:active",""));
+function showProfileStatus() {
+  status.textContent = !storageOK ? "Browser storage is unavailable. Progress lasts until you reload."
+    : activeProfile ? `Signed in as ${activeProfile}. Progress is saved in this browser.`
+    : "Guest mode. Sign in with a name to save progress in this browser.";
+  guestButton.hidden = !activeProfile;
+}
+const meaningItems = {"present": [["I’ll book a stall ", "provided that the fee is refundable", ".", "on condition that the fee is refundable", "even if the fee is not refundable", "because the fee is refundable"], ["I’ll send the draft tonight ", "if doing so will save you time", ".", "if it will save you time", "although it will cost you time", "because it saved you time"], ["", "If the supplier refuses to issue a refund", ", we’ll make a formal complaint.", "If the supplier won’t issue a refund", "If the supplier can’t issue a refund", "If the supplier agrees to issue a refund"], ["", "Please follow me", ", and I’ll introduce you to the organiser.", "If you’ll just follow me", "If you followed me yesterday", "If you refuse to follow me"], ["I can’t tell ", "whether the archive will reopen next week", ".", "if the archive will reopen next week", "when the archive will reopen next week", "that the archive will reopen next week"], ["", "If you come across the figures by chance", ", send me a copy.", "If you happen to come across the figures", "If you are bound to come across the figures", "If you cannot come across the figures"], ["", "If I were to turn down the placement", ", I’d have to look elsewhere.", "Were I to turn down the placement", "Should I have turned down the placement", "Had I turned down the placement"], ["", "Without your guidance", ", I’d struggle to find reliable sources.", "If it weren’t for your guidance", "If I asked for your guidance", "If it hadn’t been for your guidance, I’d have struggled"], ["", "If you need to amend your booking", ", contact reception.", "Should you need to amend your booking", "Had you needed to amend your booking", "Unless you need to amend your booking"], ["", "Supposing the schedule changed", ", how would you adapt?", "If the schedule changed", "Now that the schedule has changed", "Even though the schedule changed"], ["I’m unsure ", "if they’ll make good use of the workshop", ".", "whether they’ll make good use of the workshop", "that they’ll make good use of the workshop", "why they made good use of the workshop"], ["", "If it weren’t for the recordings", ", I’d miss most of the lectures.", "Without the recordings", "Thanks to the lectures", "Even with the recordings"], ["", "Should you spot a mistake", ", notify the editor.", "If you happen to spot a mistake", "If you fail to spot a mistake", "After you spotted a mistake"], ["We’ll sign ", "as long as they clarify the terms", ".", "provided they clarify the terms", "unless they clarify the terms", "once they had clarified the terms"], ["", "If the speakers won’t adjust the schedule", ", we’ll postpone the event.", "If the speakers refuse to adjust the schedule", "If the speakers are unable to adjust the schedule", "If the speakers have already adjusted the schedule"], ["", "If she happens to see the notice", ", she’ll pass it on.", "If she sees the notice by chance", "If she makes a point of ignoring the notice", "If she has already passed on the notice"], ["", "Imagine you were offered the role", ", what would you say?", "Suppose you were offered the role", "Given that you’ve accepted the role", "Since you were offered the role"], ["", "If you would take a seat", ", the adviser will be with you shortly.", "Please take a seat, and", "If you had taken a seat", "If you refuse to take a seat"], ["", "Were we to expand the project", ", we’d need more funding.", "If we were to expand the project", "If we had expanded the project", "Now that we have expanded the project"], ["", "In the absence of public transport", ", it would be difficult to reach the venue.", "If it weren’t for public transport", "If public transport improved", "If it hadn’t been for public transport"], ["I’ll test a new format ", "if doing so is going to help the students", ".", "if it will help the students", "even if it won’t help the students", "because it helped the students"], ["", "If you happen to need an extra copy", ", let me know.", "Should you happen to need an extra copy", "Unless you happen to need an extra copy", "Had you needed an extra copy"], ["", "If the accommodation really is unavailable", ", we should book somewhere else.", "If it’s true that the accommodation is unavailable", "If we make the accommodation unavailable", "Once the accommodation becomes available"], ["", "We’ll appoint her only if she is fully qualified.", "", "We’ll appoint her on condition that she is fully qualified.", "We’ll appoint her even if she is not fully qualified.", "We’ll appoint her because she is already fully qualified."]], "third": [["", "If the team had risen to the challenge", ", it would have met the deadline.", "Had the team risen to the challenge", "Were the team to rise to the challenge", "Had the team not risen to the challenge"], ["", "Had the course not been cancelled", ", we could have used the new resources.", "If the course had gone ahead", "If the course had been cancelled", "If the course goes ahead"], ["", "If it hadn’t been for the orientation guide", ", I might have got lost.", "But for the orientation guide", "Even with the orientation guide", "Because of the orientation guide"], ["He ", "could have settled their differences if he’d called sooner", ".", "would have been able to settle their differences if he’d called sooner", "definitely settled their differences when he called sooner", "couldn’t have settled their differences even if he’d called sooner"], ["", "But for the editor’s advice", ", I would have published the misleading claim.", "Had it not been for the editor’s advice", "Had I acted on the editor’s advice", "Had I ignored the misleading claim"], ["", "Had we not looked into it", ", the error might have gone unnoticed.", "If we hadn’t looked into it", "If we’d looked into it", "If we look into it"], ["", "If I had checked the figures", ", I would have spotted the inconsistency.", "Had I checked the figures", "Had I not checked the figures", "Should I check the figures"], ["", "If it hadn’t been for our failure to find common ground", ", we could have reached a compromise.", "But for our failure to find common ground", "Thanks to our failure to find common ground", "Even if we had failed to find common ground"], ["The project ", "might have met with failure without their support", ".", "could possibly have failed without their support", "definitely failed with their support", "could never have failed without their support"], ["", "Had the records been available", ", we could have uncovered the source of the misinformation.", "If the records had been available", "If the records hadn’t been available", "If the records became available"], ["", "If she hadn’t changed her tune", ", we would have walked out.", "Had she not changed her tune", "Had she changed her tune", "Were she to change her tune"], ["", "But for that last-minute change", ", I would have made good use of the session.", "If it hadn’t been for that last-minute change", "If it weren’t for that last-minute change, I would make good use of the session", "Even if there hadn’t been a last-minute change"], ["", "Had he taken her concerns seriously", ", she might have backed him up.", "If he had taken her concerns seriously", "If she had taken his concerns seriously", "If he hadn’t taken her concerns seriously"], ["", "If we’d compiled the findings sooner", ", we might have identified a pattern.", "Had we compiled the findings sooner", "Had we compiled the findings later", "Should we compile the findings sooner"], ["", "If it hadn’t been for the follow-up interview", ", I couldn’t have determined the cause.", "But for the follow-up interview", "As a result of the follow-up interview", "Even if there had been a follow-up interview"], ["The team ", "could have reached a compromise if they had talked privately", ".", "would have been able to reach a compromise if they had talked privately", "would have reached a compromise even if they had not talked privately", "could not have reached a compromise if they had talked privately"], ["", "Had the organisers checked out the venue", ", they would have found the fault.", "If the organisers had checked out the venue", "If the organisers were to check out the venue", "If the organisers hadn’t checked out the venue"], ["", "But for a sudden change in temperature", ", the expedition could have gone ahead.", "If it had not been for a sudden change in temperature", "Because of a sudden change in temperature", "If a sudden change in temperature had occurred"], ["", "Had they not backed her up", ", she might have given up.", "If they hadn’t backed her up", "If she hadn’t backed them up", "If they had backed her up"], ["", "If the lender had given us more time", ", we could have paid off the loan.", "Had the lender given us more time", "Had the lender not given us more time", "Were the lender to give us more time"], ["", "If it hadn’t been for your quick thinking", ", the proposal would have been turned down.", "But for your quick thinking", "Because of your quick thinking", "Even with your quick thinking"], ["", "Had the applicant not exaggerated", ", she might have got the job.", "If the applicant had not exaggerated", "If the applicant had exaggerated", "If the applicant does not exaggerate"], ["", "If they had given it some serious thought", ", they might have changed their minds.", "Had they given it some serious thought", "Had they not given it some serious thought", "Now that they have given it some serious thought"], ["Without the warning, ", "we wouldn’t have checked the accounts", ".", "we would never have checked the accounts", "we would still have checked the accounts", "we aren’t checking the accounts"]], "wish": [["", "I regret not verifying", " the figures before the report went out.", "I wish I had verified", "I wish I hadn’t verified", "I wish I could verify"], ["", "I’d rather have stayed", " for the workshop.", "I’d prefer to have stayed", "I’d prefer not to have stayed", "I’d prefer you to have stayed"], ["", "I regret making", " such a sweeping change at short notice.", "If only I hadn’t made", "If only I had made", "If only you hadn’t made"], ["", "I’d rather you had backed me up", " at the meeting.", "I’d sooner you had backed me up", "I’d sooner have backed you up", "I’d sooner you hadn’t backed me up"], ["", "I think it was a mistake to reveal", " the source at the briefing.", "I shouldn’t have revealed", "I should have revealed", "You shouldn’t have revealed"], ["", "Would you like to have spoken", " to the researcher in person?", "Do you wish you had spoken", "Do you wish I had spoken", "Do you wish you hadn’t spoken"], ["", "I’d rather not have given up", " after the first setback.", "I’d prefer not to have given up", "I’d prefer to have given up", "I’d prefer you not to have given up"], ["", "I wish I’d given it", " some serious thought before accepting.", "If only I’d given it", "If only I hadn’t given it", "If only you’d given it"], ["", "If they hadn’t fallen out", ", they might have finished the project together.", "Had they not fallen out", "Had they fallen out", "Were they to fall out"], ["", "I wish you hadn’t put forward", " an untested hypothesis.", "I’d rather you hadn’t put forward", "I’d rather I hadn’t put forward", "I’d rather you had put forward"], ["", "Had I checked the spelling", ", I would have avoided the mistake.", "If I had checked the spelling", "If I hadn’t checked the spelling", "If I checked the spelling now"]]};
+const practicePartOrder = [0,1,3,2];
+const meaningInstruction = "Choose the phrase that can replace the bold text while keeping the original meaning.";
+function makeMeaningSets(questionSets, freshItems, previewOptions = []) {
+  let nextFresh = 0;
+  let previousTotal = 0;
+  return questionSets.map((items,setIndex) => {
+    const previewCount = Math.round((previousTotal + items.length) * .4) - Math.round(previousTotal * .4);
+    previousTotal += items.length;
+    const previews = new Set(Array.from({length:previewCount}, (_,i) =>
+      (Math.floor(i * items.length / previewCount) + setIndex + 1) % items.length));
+    return items.map((item,index) => {
+      const row = previews.has(index) ? previewMeaning(item,previewOptions[setIndex]?.[index]) : freshItems[nextFresh++];
+      const [before,highlight,after,...options] = row;
+      const correct = (index + setIndex + 1) % 3;
+      return {before,highlight,after,correct,
+        options:options.slice(3-correct).concat(options.slice(0,3-correct))};
+    });
+  });
+}
+function previewMeaning(item,alternatives) {
+  const full = item.rewrite.replace("__",item.answers[0]);
+  const source = item.original.split(/\s+/);
+  const target = full.split(/\s+/);
+  let start = 0;
+  let end = 0;
+  while (start < Math.min(source.length,target.length)-1 &&
+    source[start].toLowerCase() === target[start].toLowerCase()) start++;
+  while (end < Math.min(source.length,target.length)-start-1 &&
+    source[source.length-1-end].toLowerCase() === target[target.length-1-end].toLowerCase()) end++;
+  if (end && target[target.length-end].toLowerCase() === "for" &&
+      /^(but|had it not been)$/i.test(target.slice(start,target.length-end).join(" "))) end--;
+  const before = start ? source.slice(0,start).join(" ")+" " : "";
+  const after = end ? " "+source.slice(-end).join(" ") : "";
+  const highlight = source.slice(start,source.length-end).join(" ");
+  let answer = target.slice(start,target.length-end).join(" ");
+  if (!start) answer = answer.charAt(0).toUpperCase()+answer.slice(1);
+  return [before,highlight,after,answer,...(alternatives ?? meaningDistractors(answer,after))];
+}
+function meaningDistractors(answer,after) {
+  const special = {
+    "it will":["it won’t","it can’t"],
+    "were i":["If I refused","If I were unable"],
+    "should":["Unless","Only after"],
+    "if it hadn’t":["If it had already","Because it had"],
+    "would sooner":["am glad","am relieved"],
+  };
+  if (special[answer.toLowerCase()]) return special[answer.toLowerCase()];
+  if (/^I would (rather|sooner) have /i.test(answer)) return [
+    answer.replace(" have ", " not have "),
+    answer.replace(/^(I would (rather|sooner)) have /i,"$1 you had "),
+  ];
+  if (/^happen to /i.test(answer)) return [
+    answer.replace(/^happen to /i,"fail to "),
+    answer.replace(/^happen to /i,"are unable to "),
+  ];
+  if (/^had .+/i.test(answer) && /^ not /i.test(after)) {
+    const subject = answer.slice(4);
+    return [`Had not ${subject}`,`If ${subject} did`];
+  }
+  if (/^had .+/i.test(answer) && !/^had it not/i.test(answer) && !/\bnot\b/i.test(answer)) {
+    return [`${answer} not`,answer.replace(/^had /i,"Should ")];
+  }
+  if (/^had it not been$/i.test(answer) && /^ for /i.test(after)) {
+    return ["Had it been","If it had been"];
+  }
+  const rules = [
+    [/\bprovided(?: that)?\b/i, "even if", "because"],
+    [/\bwhether\b/i, "why", "that"],
+    [/\bif you happen to\b/i, "Unless you happen to", "Provided you always"],
+    [/\bif it will\b/i, "even if it won’t", "because it did"],
+    [/\bif you will\b/i, "If you refuse to", "If you had agreed to"],
+    [/\bshould you\b/i, "Unless you", "Had you"],
+    [/\bwere I to\b/i, "Had I refused to", "Should I have to"],
+    [/\bif it were not for\b/i, "Because of", "Even with"],
+    [/\bbut for\b/i, "Thanks to", "Even with"],
+    [/\bhad it not been for\b/i, "Because of", "Even with"],
+    [/\bif it had not been for\b/i, "Because of", "Even with"],
+    [/\bif only\b/i, "Even if", "As long as"],
+    [/\bwould have\b/i, "might not have", "would not have"],
+    [/\bmight have\b/i, "definitely did", "might not have"],
+    [/\bcould have\b/i, "could not have", "will be able to"],
+    [/\bto have\b/i, "not to have", "to have been able to"],
+    [/\bshould have\b/i, "should not have", "could not have"],
+    [/\bhad not\b/i, "had already", "should already have"],
+    [/\bhad\b/i, "had not", "would have"],
+    [/\bwill not\b/i, "cannot", "will willingly"],
+    [/\bthat is the case\b/i, "the opposite is true", "that were impossible"],
+    [/\bshould not have\b/i, "should have", "could not have"],
+    [/\bhave\b/i, "not have", "never have"],
+  ];
+  const rule = rules.find(([pattern,first,second]) => pattern.test(answer) &&
+    ![first,second].includes(answer.match(pattern)[0].toLowerCase()));
+  if (!rule) return [`It is certain that ${answer}`,`It is impossible that ${answer}`];
+  const [pattern,first,second] = rule;
+  return [first,second].map(replacement => {
+    const choice = answer.replace(pattern,replacement);
+    return choice.charAt(0)[answer.charAt(0) === answer.charAt(0).toUpperCase() ? "toUpperCase" : "toLowerCase"]()+choice.slice(1);
+  });
+}
+
+
+function answeredValue(value) {
+  return typeof value === "number" || (typeof value === "string" && value.trim() !== "");
+}
+function checkedAnswers(work) {
+  if (!work) return [];
+  return work.completed ?? (work.checked ? Object.keys(work.answers).filter(index => answeredValue(work.answers[index])) : []);
+}
+function showPracticeProgress(topic, output, state, questionSets) {
+  const count = (set, part) => checkedAnswers(state.work[`${set}:${part}`]).length;
+  const setCount = set => practicePartOrder.reduce((sum,part) => sum + count(set,part),0);
+  const completed = questionSets.reduce((sum,_,set) => sum + setCount(set),0);
+  const total = questionSets.reduce((sum,items) => sum + items.length * practicePartOrder.length,0);
+  const setTotal = questionSets[state.set].length;
+  document.getElementById(`${topic}-progress-badge`).textContent = `${completed}/${total} checked${completed === total ? " ✓" : ""}`;
+  output.textContent = `Page ${completed}/${total} · Set ${setCount(state.set)}/${setTotal * 4} · This part ${count(state.set,state.part)}/${setTotal} checked`;
+}
+
+const presentPractice = (() => {
 "use strict";
 const functions = ["Ordinary future condition","Expected result","Assumption based on what you’ve heard","Refusal","Polite request","Indirect question","Chance encounter","Tentative hypothetical situation","Imagining a situation without something","Tentative future possibility"];
 // Each pattern supplies a function question, a form question and a transformation.
@@ -98,32 +501,31 @@ const questionSets = sets.map((set, setIndex) => set.map((data, type) => {
   const rotate = list => list.slice(3-order).concat(list.slice(0,3-order));
   return {sentence:sentence.replace(/\.([?])$/,"$1"), blank:blank.replace(/\.([?])$/,"$1"), forms:rotate(forms), meanings:rotate(meanings), correct:order, original:original.replace(/\.([?])$/,"$1"), key, rewrite:rewrite.replace(/\.([?])$/,"$1"), answers};
 }));
+const meaningSets = makeMeaningSets(questionSets,meaningItems.present);
 const $ = id => document.getElementById(id);
 const prefix = "present-continuous-cae-v1:";
-let storageOK = true;
-function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(prefix+key)) ?? fallback; }
-  catch { storageOK = false; return fallback; }
+let guestState = emptyState();
+let state = activeProfile ? readStorage(prefix+"profile:"+activeProfile,emptyState()) : guestState;
+function save() {
+  if (activeProfile) writeStorage(prefix+"profile:"+activeProfile,state);
+  showProfileStatus();
+  refreshProgress();
 }
-function write(key,value) {
-  try { localStorage.setItem(prefix+key, JSON.stringify(value)); }
-  catch { storageOK = false; }
+function refreshProgress() {
+  showPracticeProgress("present",$("progress"),state,questionSets);
 }
-let profile = read("active","");
-let state = profile ? read("profile:"+profile,{set:0,part:0,work:{}}) : {set:0,part:0,work:{}};
-const partNames = ["Choose the function","Choose the correct form","Key word transformations"];
+function switchProfile(previousProfile) {
+  state = activeProfile
+    ? readStorage(prefix+"profile:"+activeProfile,previousProfile ? emptyState() : structuredClone(guestState))
+    : guestState;
+  save();
+  render();
+}
+const partNames = ["Choose the function","Choose the correct form","Key word transformations","Match the Meaning"];
 const directions = ["Choose the meaning of the if-clause in each sentence.","Choose the form that completes each sentence.","Complete the second sentence so it has the same meaning. Write 3 to 6 words, including the given word unchanged. Contractions count as two words."];
 const normalize = value => value.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?,]+$/,"").replace(/\s+/g," ");
 const wordCount = value => normalize(value).split(" ").reduce((count, word) => count + (/n't$|'(?:m|re|ve|ll|d|s)$/.test(word) ? 2 : 1),0);
 
-function profileStatus() {
-  $("profile-status").textContent = storageOK ? (profile ? `Signed in as ${profile}. Progress saves in this browser.` : "Sign in with a name to save your progress in this browser.") : "Browser storage is unavailable. Progress lasts until you close or reload the page.";
-  $("sign-out").hidden = !profile;
-}
-function save() {
-  if (profile) write("profile:"+profile,state);
-  profileStatus();
-}
 function tabBar(id,labels,current,select) {
   $(id).replaceChildren(...labels.map((label,index) => {
     const button = document.createElement("button");
@@ -138,11 +540,11 @@ function render() {
   const {set,part} = state;
   const work = state.work[`${set}:${part}`] ??= {answers:{},checked:false};
   tabBar("sets",sets.map((_,index)=>`Set ${index+1}`),set,index=>{state.set=index;});
-  tabBar("parts",partNames.map((_,index)=>`Part ${index+1}`),part,index=>{state.part=index;});
-  $("title").textContent = `Set ${set+1} · Part ${part+1} · ${partNames[part]}`;
-  $("directions").textContent = directions[part];
+  tabBar("parts",practicePartOrder.map(id=>partNames[id]),practicePartOrder.indexOf(part),index=>{state.part=practicePartOrder[index];});
+  $("title").textContent = `Set ${set+1} · ${partNames[part]}`;
+  $("directions").textContent = part === 3 ? meaningInstruction : directions[part];
   $("items").replaceChildren();
-  const rows = questionSets[set].map((item,index) => {
+  const rows = (part === 3 ? meaningSets[set] : questionSets[set]).map((item,index) => {
     const row = document.createElement(part === 2 ? "article" : "fieldset");
     const heading = document.createElement(part === 2 ? "p" : "legend");
     row.append(heading);
@@ -159,10 +561,17 @@ function render() {
       input.oninput = () => update(index,input.value);
       row.append(input);
     } else {
-      heading.textContent = `${index+1}. ${part === 0 ? item.sentence : item.blank}`;
+      if (part === 3) {
+        row.className = "meaning-question";
+        const strong = document.createElement("strong");
+        strong.textContent = item.highlight;
+        heading.append(`${index+1}. ${item.before}`,strong,item.after);
+      } else {
+        heading.textContent = `${index+1}. ${part === 0 ? item.sentence : item.blank}`;
+      }
       const choices = document.createElement("div");
       choices.className = "choices";
-      (part === 0 ? item.meanings : item.forms).forEach((choice,position) => {
+      (part === 3 ? item.options : part === 0 ? item.meanings : item.forms).forEach((choice,position) => {
         const label = document.createElement("label");
         const input = document.createElement("input");
         input.type = "radio";
@@ -181,6 +590,7 @@ function render() {
     return {row,note,item};
   });
   function update(index,value) {
+    work.completed = checkedAnswers(work).filter(key => Number(key) !== index);
     work.answers[index] = value;
     work.checked = false;
     showResults();
@@ -191,6 +601,12 @@ function render() {
     let answered = 0;
     rows.forEach(({row,note,item},index) => {
       note.textContent = "";
+      const field = row.querySelector('input[type="text"]');
+      note.classList.remove("answer-correct","answer-incorrect");
+      if (field) {
+        field.classList.remove("answer-correct","answer-incorrect");
+        field.removeAttribute("aria-invalid");
+      }
       const labels = row.querySelectorAll(".choices label");
       labels.forEach(label=>label.classList.remove("correct","incorrect"));
       const value = work.answers[index];
@@ -202,41 +618,267 @@ function render() {
         const hasKey = normalize(value).replace(/you'll/g,"you will").split(" ").includes(item.key.toLowerCase());
         const correct = count >= 3 && count <= 6 && item.answers.some(answer=>normalize(answer)===normalize(value));
         if (correct) score++;
-        note.textContent = correct ? "Correct." : count < 3 || count > 6 ? "Use 3 to 6 words." : !hasKey ? `Use ${item.key} unchanged. Model answer: ${item.answers[0]}.` : `Model answer: ${item.answers[0]}.`;
+        const feedbackClass = correct ? "answer-correct" : "answer-incorrect";
+        note.classList.add(feedbackClass);
+        field.classList.add(feedbackClass);
+        field.setAttribute("aria-invalid",String(!correct));
+        note.textContent = correct ? "Correct." : count < 3 || count > 6 ? `Use 3 to 6 words. Model answer: ${item.answers[0]}.` : !hasKey ? `Use ${item.key} unchanged. Model answer: ${item.answers[0]}.` : `Model answer: ${item.answers[0]}.`;
       } else {
         answered++;
         labels[item.correct].classList.add("correct");
         if (value === item.correct) score++;
         else labels[value].classList.add("incorrect");
       }
+      if (part === 3) {
+        note.textContent = `Equivalent: ${item.before}${item.options[item.correct]}${item.after}`;
+      }
     });
     $("result").textContent = work.checked ? `${score} / 10 correct · ${10-answered} unanswered` : "";
   }
-  $("exercise").onsubmit = event => { event.preventDefault(); work.checked = true; showResults(); save(); };
-  $("clear").onclick = () => { work.answers = {}; work.checked = false; save(); render(); };
+  $("exercise").onsubmit = event => { event.preventDefault(); work.checked = true; work.completed = Object.keys(work.answers).filter(index => answeredValue(work.answers[index])); showResults(); save(); };
+  $("clear").onclick = () => { work.answers = {}; work.completed = []; work.checked = false; save(); render(); };
   showResults();
+  refreshProgress();
 }
-$("profile").onsubmit = event => {
-  event.preventDefault();
-  const name = $("name").value.trim();
-  if (!name) return;
-  const previous = read("profile:"+name,null);
-  state = previous ?? (profile ? {set:0,part:0,work:{}} : state);
-  profile = name;
-  write("active",profile);
+render();
+return {switchProfile};
+})();
+function createPractice({domPrefix,prefix,sets,setLabels,functions,functionNotes,distractors,functionDirection,transformationDirection,freshMeanings,previewOptions}) {
+const questionSets = sets.map((set,setIndex) => set.map((data,index) => {
+  const [sentence,type,blank,forms,original,key,rewrite,...answers] = data;
+  const order = (index + setIndex) % 3;
+  const shuffle = values => values.slice(3-order).concat(values.slice(0,3-order));
+  const alternatives = distractors(type);
+  return {sentence,blank,forms:shuffle(forms),original,key,rewrite,answers,
+    meanings:shuffle([functions[type],...alternatives.map(other=>functions[other])]),
+    explanation:functionNotes[type],correct:order};
+}));
+const meaningSets = makeMeaningSets(questionSets,freshMeanings,previewOptions);
+const $ = id => document.getElementById(domPrefix + id);
+let guestState = emptyState();
+let state = activeProfile ? readStorage(prefix+"profile:"+activeProfile,emptyState()) : guestState;
+function save() {
+  if (activeProfile) writeStorage(prefix+"profile:"+activeProfile,state);
+  showProfileStatus();
+  refreshProgress();
+}
+function refreshProgress() {
+  showPracticeProgress(domPrefix.slice(0,-1),$("progress"),state,questionSets);
+}
+function switchProfile(previousProfile) {
+  state = activeProfile
+    ? readStorage(prefix+"profile:"+activeProfile,previousProfile ? emptyState() : structuredClone(guestState))
+    : guestState;
   save();
   render();
-};
-$("sign-out").onclick = () => {
-  profile = "";
-  state = {set:0,part:0,work:{}};
-  $("name").value = "";
-  write("active","");
-  profileStatus();
-  render();
-};
-$("name").value = profile;
-profileStatus();
+}
+const partNames = ["Choose the function","Choose the correct form","Key word transformations","Match the Meaning"];
+const directions = [functionDirection,"Choose the form that completes each sentence.","Complete the second sentence so it has the same meaning. Write 3 to 6 words, including the given word unchanged. Contractions count as two words."];
+const normalize = value => value.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?,]+$/,"").replace(/\s+/g," ");
+const expandNegative = value => normalize(value).replace(/\b(had|would|could|might)n't\b/g,"$1 not");
+const wordCount = value => normalize(value).split(" ").reduce((count, word) => count + (/n't$|'(?:m|re|ve|ll|d|s)$/.test(word) ? 2 : 1),0);
+
+function tabBar(id,labels,current,select) {
+  $(id).replaceChildren(...labels.map((label,index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-pressed", index === current);
+    button.onclick = () => { select(index); save(); render(); $("title").focus(); };
+    return button;
+  }));
+}
+function render() {
+  const {set,part} = state;
+  const work = state.work[`${set}:${part}`] ??= {answers:{},checked:false};
+  tabBar("sets",setLabels,set,index=>{state.set=index;});
+  tabBar("parts",practicePartOrder.map(id=>partNames[id]),practicePartOrder.indexOf(part),index=>{state.part=practicePartOrder[index];});
+  $("title").textContent = `${setLabels[set]} · ${partNames[part]}`;
+  $("directions").textContent = part === 3 ? meaningInstruction : part === 2 && transformationDirection ? transformationDirection : directions[part];
+  $("items").replaceChildren();
+  const rows = (part === 3 ? meaningSets[set] : questionSets[set]).map((item,index) => {
+    const row = document.createElement(part === 2 ? "article" : "fieldset");
+    const heading = document.createElement(part === 2 ? "p" : "legend");
+    row.append(heading);
+    if (part === 2) {
+      const key = document.createElement("strong");
+      key.textContent = `(${item.key})`;
+      heading.append(`${index+1}. ${item.original} `,key,document.createElement("br"),item.rewrite);
+      const input = document.createElement("input");
+      input.type = "text";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.setAttribute("aria-label",`Answer ${index+1}`);
+      input.value = work.answers[index] ?? "";
+      input.oninput = () => update(index,input.value);
+      row.append(input);
+    } else {
+      if (part === 3) {
+        row.className = "meaning-question";
+        const strong = document.createElement("strong");
+        strong.textContent = item.highlight;
+        heading.append(`${index+1}. ${item.before}`,strong,item.after);
+      } else {
+        heading.textContent = `${index+1}. ${part === 0 ? item.sentence : item.blank}`;
+      }
+      const choices = document.createElement("div");
+      choices.className = "choices";
+      (part === 3 ? item.options : part === 0 ? item.meanings : item.forms).forEach((choice,position) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `${domPrefix}q-${index}`;
+        input.checked = work.answers[index] === position;
+        input.onchange = () => update(index,position);
+        label.append(input,choice);
+        choices.append(label);
+      });
+      row.append(choices);
+    }
+    const note = document.createElement("p");
+    note.className = "note";
+    row.append(note);
+    $("items").append(row);
+    return {row,note,item};
+  });
+  function update(index,value) {
+    work.completed = checkedAnswers(work).filter(key => Number(key) !== index);
+    work.answers[index] = value;
+    work.checked = false;
+    showResults();
+    save();
+  }
+  function showResults() {
+    let score = 0;
+    let answered = 0;
+    rows.forEach(({row,note,item},index) => {
+      note.textContent = "";
+      const field = row.querySelector('input[type="text"]');
+      note.classList.remove("answer-correct","answer-incorrect");
+      if (field) {
+        field.classList.remove("answer-correct","answer-incorrect");
+        field.removeAttribute("aria-invalid");
+      }
+      const labels = row.querySelectorAll(".choices label");
+      labels.forEach(label=>label.classList.remove("correct","incorrect"));
+      const value = work.answers[index];
+      if (!work.checked || value === undefined || value === "") return;
+      if (part === 2) {
+        if (!value.trim()) return;
+        answered++;
+        const count = wordCount(value);
+        const hasKey = normalize(value).split(" ").includes(item.key.toLowerCase());
+        const correct = count >= 3 && count <= 6 && hasKey && item.answers.some(answer=>expandNegative(answer)===expandNegative(value));
+        if (correct) score++;
+        const feedbackClass = correct ? "answer-correct" : "answer-incorrect";
+        note.classList.add(feedbackClass);
+        field.classList.add(feedbackClass);
+        field.setAttribute("aria-invalid",String(!correct));
+        note.textContent = correct ? "Correct." : count < 3 || count > 6 ? `Use 3 to 6 words. Model answer: ${item.answers[0]}.` : !hasKey ? `Use ${item.key} unchanged. Model answer: ${item.answers[0]}.` : `Model answer: ${item.answers[0]}.`;
+      } else {
+        answered++;
+        labels[item.correct].classList.add("correct");
+        if (value === item.correct) score++;
+        else labels[value].classList.add("incorrect");
+        if (part !== 3) note.textContent = part === 0 ? item.explanation : `Model: ${item.sentence}`;
+      }
+      if (part === 3) {
+        note.textContent = `Equivalent: ${item.before}${item.options[item.correct]}${item.after}`;
+      }
+    });
+    $("result").textContent = work.checked ? `${score} / ${rows.length} correct · ${rows.length-answered} unanswered` : "";
+  }
+  $("exercise").onsubmit = event => { event.preventDefault(); work.checked = true; work.completed = Object.keys(work.answers).filter(index => answeredValue(work.answers[index])); showResults(); save(); };
+  $("clear").onclick = () => { work.answers = {}; work.completed = []; work.checked = false; save(); render(); };
+  showResults();
+  refreshProgress();
+}
 render();
+return {switchProfile};
+}
+const thirdPractice = createPractice({
+freshMeanings:meaningItems.third, domPrefix:"third-", prefix:"third-conditional-mixed-cae-v1:",
+distractors:type => type >= 3 ? [type === 3 ? 4 : 3, 5] : [(type+1)%3,(type+2)%3],
+functionDirection:"Decide what the speaker is doing. For sentences about a real factor, decide whether it helped or got in the way.",
+functions: ["Present an expected alternative past result", "Suggest that a particular outcome might have happened", "Show what an alternative condition would have enabled", "Imagine the past without a contributing factor that helped", "Imagine the past without an obstacle that got in the way", "State a condition for an open future decision"],
+functionNotes: ["Would have + past participle presents the result as expected under the imagined condition.", "Might have + past participle presents the past result as a possibility.", "Could have + past participle points to a past opportunity or ability.", "The named factor helped. The speaker imagines the past without that help.", "The named factor was an obstacle. The speaker imagines the past without it."],
+setLabels: ["Set 1","Set 2","Set 3","Set 4"],
+sets: [[["If the crew had trained together, the crew would have stood a better chance.", 0, "If the crew had trained together, the crew __.", ["would have stood a better chance", "would had stood a better chance", "would be stood a better chance"], "Had the crew trained together, the crew would have stood a better chance.", "STOOD", "If the crew had trained together, the crew would __.", "have stood a better chance"], ["Had access been granted sooner, we could have examined the primary sources.", 2, "__ sooner, we could have examined the primary sources.", ["Had access been granted", "Had access be granted", "Had granted access"], "If access had been granted sooner, we could have examined the primary sources.", "GRANTED", "__ sooner, we could have examined the primary sources.", "had access been granted"], ["But for the dramatic change in temperature, the trial would have gone ahead.", 4, "__ the dramatic change in temperature, the trial would have gone ahead.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the dramatic change in temperature, the trial would have gone ahead.", "BUT", "__ dramatic change in temperature, the trial would have gone ahead.", "but for the"], ["Had we checked it out, we could have made better use of our visit.", 2, "__, we could have made better use of our visit.", ["Had we checked it out", "Had checked it out we", "If had we checked it out"], "If we had checked it out, we could have made better use of our visit.", "CHECKED", "__, we could have made better use of our visit.", "had we checked it out"], ["If they had found common ground, they could have prevented the argument.", 2, "If they had found common ground, they __.", ["could have prevented the argument", "could had prevented the argument", "could be prevented the argument"], "Had they found common ground, they could have prevented the argument.", "PREVENTED", "If they had found common ground, they could __.", "have prevented the argument"], ["If the team had verified its sources, it would not have published the misinformation.", 0, "If the team __ its sources, it would not have published the misinformation.", ["had verified", "would have verified", "has verified"], "The team failed to verify its sources, so it published the misinformation.", "VERIFIED", "If the team __ sources, it would not have published the misinformation.", "had verified its"], ["Had the pilot not risen to the challenge, the rescue would have failed.", 0, "__, the rescue would have failed.", ["Had the pilot not risen to the challenge", "Had not the pilot risen to the challenge", "If had the pilot not risen to the challenge"], "If the pilot had not risen to the challenge, the rescue would have failed.", "RISEN", "__ the challenge, the rescue would have failed.", "had the pilot not risen to"], ["If it hadn’t been for the workshop notes, I would have struggled to make good use of the session.", 3, "__ the workshop notes, I would have struggled to make good use of the session.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the workshop notes, I would have struggled to make good use of the session.", "BEEN", "__ the workshop notes, I would have struggled to make good use of the session.", "if it hadn’t been for"], ["If the team had anticipated the changes, the team might have avoided the disruption.", 1, "If the team had anticipated the changes, the team __.", ["might have avoided the disruption", "might had avoided the disruption", "might be avoided the disruption"], "Had the team anticipated the changes, the team might have avoided the disruption.", "AVOIDED", "If the team had anticipated the changes, the team might __.", "have avoided the disruption"], ["Had it not been for the mediator’s intervention, they might not have settled their differences.", 3, "__ the mediator’s intervention, they might not have settled their differences.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the mediator’s intervention, they might not have settled their differences.", "HAD", "__ the mediator’s intervention, they might not have settled their differences.", "had it not been for"]], [["Had the team not received funding, the project would have met with failure.", 0, "__, the project would have met with failure.", ["Had the team not received funding", "Had not the team received funding", "If had the team not received funding"], "If the team had not received funding, the project would have met with failure.", "FUNDING", "__, the project would have met with failure.", "had the team not received funding"], ["Had the research team not anonymised the data, it might have compromised participants’ privacy.", 1, "__ the data, it might have compromised participants’ privacy.", ["Had the research team not anonymised", "Had not the research team anonymised", "Had the research team not anonymise"], "If the research team had not anonymised the data, it might have compromised participants’ privacy.", "HAD", "__ the data, it might have compromised participants’ privacy.", "had the research team not anonymised"], ["If the council had introduced sweeping changes, the council might have improved access considerably.", 1, "If the council had introduced sweeping changes, the council __.", ["might have improved access considerably", "might had improved access considerably", "might be improved access considerably"], "Had the council introduced sweeping changes, the council might have improved access considerably.", "IMPROVED", "If the council had introduced sweeping changes, the council might __.", "have improved access considerably"], ["Had it not been for his lack of experience, he could have used the placement to his advantage.", 4, "__ his lack of experience, he could have used the placement to his advantage.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for his lack of experience, he could have used the placement to his advantage.", "HAD", "__ his lack of experience, he could have used the placement to his advantage.", "had it not been for"], ["Had she not given up, they would not have made peace.", 0, "__, they would not have made peace.", ["Had she not given up", "Had not she given up", "If had she not given up"], "If she had not given up, they would not have made peace.", "GIVEN", "__, they would not have made peace.", "had she not given up"], ["If the archive had granted us access, we could have consulted the original records.", 2, "If the archive had granted us access, we __ the original records.", ["could have consulted", "could consulted", "could have consult"], "We were unable to consult the original records because the archive did not grant us access.", "BEEN", "If the archive had granted us access, we __ able to consult the original records.", "would have been"], ["But for the coach’s support, she might not have realised her lifelong ambition.", 3, "__ the coach’s support, she might not have realised her lifelong ambition.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the coach’s support, she might not have realised her lifelong ambition.", "BUT", "__ coach’s support, she might not have realised her lifelong ambition.", "but for the"], ["Had she not turned it down, she could have gained some experience.", 2, "__, she could have gained some experience.", ["Had she not turned it down", "Had not she turned it down", "If had she not turned it down"], "If she had not turned it down, she could have gained some experience.", "TURNED", "__, she could have gained some experience.", "had she not turned it down"], ["If it hadn’t been for the sudden change, we would have had enough time to prepare.", 4, "__ the sudden change, we would have had enough time to prepare.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the sudden change, we would have had enough time to prepare.", "BEEN", "__ the sudden change, we would have had enough time to prepare.", "if it hadn’t been for"], ["If they had stayed in touch, they might have avoided the misunderstanding.", 1, "If they had stayed in touch, they __.", ["might have avoided the misunderstanding", "might had avoided the misunderstanding", "might be avoided the misunderstanding"], "Had they stayed in touch, they might have avoided the misunderstanding.", "AVOIDED", "If they had stayed in touch, they might __.", "have avoided the misunderstanding"]], [["If the candidate had been fully qualified, the candidate would have stood a better chance.", 0, "If the candidate had been fully qualified, the candidate __.", ["would have stood a better chance", "would had stood a better chance", "would be stood a better chance"], "Had the candidate been fully qualified, the candidate would have stood a better chance.", "STOOD", "If the candidate had been fully qualified, the candidate would __.", "have stood a better chance"], ["Had they put forward a clearer hypothesis, they might have secured funding.", 1, "__ a clearer hypothesis, they might have secured funding.", ["Had they put forward", "Had they putted forward", "Were they put forward"], "If they had put forward a clearer hypothesis, they might have secured funding.", "FORWARD", "__ a clearer hypothesis, they might have secured funding.", "had they put forward"], ["Had he not changed his tune, the others would have walked out.", 0, "__, the others would have walked out.", ["Had he not changed his tune", "Had not he changed his tune", "If had he not changed his tune"], "If he had not changed his tune, the others would have walked out.", "CHANGED", "__, the others would have walked out.", "had he not changed his tune"], ["Had it not been for the useful contacts, she might have turned the offer down.", 3, "__ the useful contacts, she might have turned the offer down.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the useful contacts, she might have turned the offer down.", "HAD", "__ the useful contacts, she might have turned the offer down.", "had it not been for"], ["If it hadn’t been for the dispute over rent, they might not have fallen out.", 4, "__ the dispute over rent, they might not have fallen out.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the dispute over rent, they might not have fallen out.", "BEEN", "__ the dispute over rent, they might not have fallen out.", "if it hadn’t been for"], ["If the database hadn’t crashed, we could have compiled the results before the deadline.", 2, "If the database hadn’t crashed, we __ the results before the deadline.", ["could have compiled", "can have compiled", "could had compiled"], "The database crashed, so we were unable to compile the results before the deadline.", "ABLE", "If the database hadn’t crashed, we __ compile the results before the deadline.", "would have been able to"], ["If it hadn’t been for her calm response, the performance might have met with failure.", 3, "__ her calm response, the performance might have met with failure.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for her calm response, the performance might have met with failure.", "BEEN", "__ her calm response, the performance might have met with failure.", "if it hadn’t been for"], ["If we had made better use of our time, we could have paid off the loan sooner.", 2, "If we had made better use of our time, we __.", ["could have paid off the loan sooner", "could had paid off the loan sooner", "could be paid off the loan sooner"], "Had we made better use of our time, we could have paid off the loan sooner.", "PAID", "If we had made better use of our time, we could __.", "have paid off the loan sooner"], ["But for the last-minute change, we could have put the original plan into practice.", 4, "__ the last-minute change, we could have put the original plan into practice.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the last-minute change, we could have put the original plan into practice.", "BUT", "__ last-minute change, we could have put the original plan into practice.", "but for the"], ["Had they not settled their differences, the dispute could have escalated.", 2, "__, the dispute could have escalated.", ["Had they not settled their differences", "Had not they settled their differences", "If had they not settled their differences"], "If they had not settled their differences, the dispute could have escalated.", "SETTLED", "__, the dispute could have escalated.", "had they not settled their differences"]], [["Had she not received training, she would not have risen to the challenge.", 0, "__, she would not have risen to the challenge.", ["Had she not received training", "Had not she received training", "If had she not received training"], "If she had not received training, she would not have risen to the challenge.", "RECEIVED", "__, she would not have risen to the challenge.", "had she not received training"], ["But for the grant, the team could not have carried out the follow-up study.", 3, "But for the grant, the team __ the follow-up study.", ["could not have carried out", "could have not carry out", "could not had carried out"], "But for the grant, the team could not have carried out the follow-up study.", "HAD", "__ the grant, the team could not have carried out the follow-up study.", "had it not been for"], ["If they had changed their ways, they might have avoided a serious setback.", 1, "If they had changed their ways, they __.", ["might have avoided a serious setback", "might had avoided a serious setback", "might be avoided a serious setback"], "Had they changed their ways, they might have avoided a serious setback.", "AVOIDED", "If they had changed their ways, they might __.", "have avoided a serious setback"], ["If he had checked out the course, he could have made better use of his time.", 2, "If he had checked out the course, he __.", ["could have made better use of his time", "could had made better use of his time", "could be made better use of his time"], "Had he checked out the course, he could have made better use of his time.", "MADE", "If he had checked out the course, he could __ time.", "have made better use of his"], ["Had they found common ground, we could have avoided the dispute.", 2, "__, we could have avoided the dispute.", ["Had they found common ground", "Had found common ground they", "If had they found common ground"], "If they had found common ground, we could have avoided the dispute.", "FOUND", "__, we could have avoided the dispute.", "had they found common ground"], ["If we had interviewed two more witnesses, we might have uncovered new evidence.", 1, "If we had interviewed two more witnesses, we __ new evidence.", ["might have uncovered", "might uncover", "might had uncovered"], "Interviewing two more witnesses could perhaps have led us to uncover new evidence.", "MIGHT", "If we had interviewed two more witnesses, we __ new evidence.", "might have uncovered"], ["But for the equipment failure, the expedition would have stood a much better chance.", 4, "__ the equipment failure, the expedition would have stood a much better chance.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the equipment failure, the expedition would have stood a much better chance.", "BUT", "__ equipment failure, the expedition would have stood a much better chance.", "but for the"], ["Had we not seen through it, the manager might have covered up the mistake.", 1, "__, the manager might have covered up the mistake.", ["Had we not seen through it", "Had not we seen through it", "If had we not seen through it"], "If we had not seen through it, the manager might have covered up the mistake.", "SEEN", "__, the manager might have covered up the mistake.", "had we not seen through it"], ["Had it not been for the welcome change of pace, we could not have kept going.", 3, "__ the welcome change of pace, we could not have kept going.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the welcome change of pace, we could not have kept going.", "HAD", "__ the welcome change of pace, we could not have kept going.", "had it not been for"], ["If it hadn’t been for the neighbours’ complaint, the argument might never have started.", 4, "__ the neighbours’ complaint, the argument might never have started.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the neighbours’ complaint, the argument might never have started.", "BEEN", "__ the neighbours’ complaint, the argument might never have started.", "if it hadn’t been for"]]],
+});
+const wishPractice = createPractice({
+freshMeanings:meaningItems.wish, domPrefix:"wish-", prefix:"cae-past-regrets-v1:",
+distractors:type => [(type+1)%5,(type+2)%5],
+functionDirection:"Identify the speaker’s purpose in each sentence.",
+transformationDirection:"Identify who acted and what actually happened. Use the key word unchanged and choose the matching past form. Preserve the meaning in 3 to 6 words. Contractions count as two words.",
+sets: [[["I wish I had risen to the challenge when the team needed me.", 0, "I wish I __ to the challenge when the team needed me.", ["had risen", "would have risen", "had rose"], "I regret not rising to the challenge when the team needed me.", "WISH", "I __ to the challenge when the team needed me.", "wish I had risen", "wish I’d risen"], ["I’d sooner have reviewed the proposal before agreeing to such sweeping changes.", 2, "I’d sooner __ the proposal before agreeing to such sweeping changes.", ["have reviewed", "to have reviewed", "had reviewed"], "If only I’d reviewed the proposal before agreeing to such sweeping changes!", "SOONER", "I would __ the proposal before agreeing to such sweeping changes.", "sooner have reviewed"], ["I’d like to have consulted the original sources before publication, but the archive was closed.", 1, "I’d like __ the original sources before publication, but the archive was closed.", ["to have consulted", "have consulted", "to had consulted"], "Do you wish you had consulted the original sources before publication?", "LIKE", "Would __ the original sources before publication?", "you like to have consulted"], ["I’d prefer not to have turned the placement down before checking what it involved.", 2, "I’d prefer __ the placement down before checking what it involved.", ["not to have turned", "not have turned", "not to have turn"], "I’d rather not have turned the placement down before checking what it involved.", "PREFER", "I would __ the placement down before checking what it involved.", "prefer not to have turned"], ["I’d rather you had not discussed the differences between us in public.", 2, "I’d rather you __ the differences between us in public.", ["had not discussed", "have not discussed", "had not discuss"], "I don’t think you should have discussed the differences between us in public.", "RATHER", "I would __ the differences between us in public.", "rather you had not discussed", "rather you hadn’t discussed"], ["You should have given the decision some serious thought before signing the contract.", 3, "You __ the decision some serious thought before signing the contract.", ["should have given", "should had given", "should have gave"], "If only you’d given the decision some serious thought before signing the contract!", "SHOULD", "You __ the decision some serious thought before signing the contract.", "should have given"]], [["I’d rather have applied for the role after I became fully qualified.", 2, "I’d rather __ for the role after I became fully qualified.", ["have applied", "to have applied", "had applied"], "If only I’d applied for the role after I became fully qualified!", "RATHER", "I would __ for the role after I became fully qualified.", "rather have applied"], ["If only I had not made such a dramatic change without consulting the team!", 0, "If only I __ such a dramatic change without consulting the team!", ["had not made", "would not have made", "had not make"], "I regret making such a dramatic change without consulting the team.", "ONLY", "If __ such a dramatic change without consulting the team!", "only I had not made", "only I hadn’t made"], ["I should have checked the findings before putting forward a hypothesis.", 3, "I __ the findings before putting forward a hypothesis.", ["should have checked", "should had checked", "should have check"], "I think it was a mistake to put forward a hypothesis without checking the findings first.", "SHOULD", "I __ the findings before putting forward a hypothesis.", "should have checked"], ["I’d like to have made better use of the workshop, but I had to leave early.", 1, "I’d like __ better use of the workshop, but I had to leave early.", ["to have made", "have made", "to had made"], "I wish I had made better use of the workshop.", "LIKE", "I would __ better use of the workshop.", "like to have made"], ["I’d sooner you had found common ground before the meeting ended.", 2, "I’d sooner you __ common ground before the meeting ended.", ["had found", "have found", "had find"], "I wish you had found common ground before the meeting ended.", "SOONER", "I would __ common ground before the meeting ended.", "sooner you had found", "sooner you’d found"], ["I wish I had told you earlier that I’d had second thoughts.", 0, "I wish I __ you earlier that I’d had second thoughts.", ["had told", "would had told", "had tell"], "I regret not telling you earlier that I’d had second thoughts.", "WISH", "I __ you earlier that I’d had second thoughts.", "wish I had told", "wish I’d told"]], [["I wish I had not given up after one setback.", 0, "I wish I __ after one setback.", ["had not given up", "would not had given up", "had not gave up"], "I regret giving up after one setback.", "WISH", "I __ after one setback.", "wish I had not given up", "wish I hadn’t given up"], ["I’d like not to have left before the closing session.", 1, "I’d like __ before the closing session.", ["not to have left", "not have left", "not to had left"], "I wish I hadn’t left before the closing session.", "LIKE", "I would __ before the closing session.", "like not to have left"], ["I’d sooner you had not introduced such sweeping changes without consulting us.", 2, "I’d sooner __ such sweeping changes without consulting us.", ["you had not introduced", "you have not introduced", "you had not introduce"], "I wish you hadn’t introduced such sweeping changes without consulting us.", "SOONER", "I would __ such sweeping changes without consulting us.", "sooner you had not introduced", "sooner you hadn’t introduced"], ["You should not have put forward an untested hypothesis at the briefing.", 3, "You __ an untested hypothesis at the briefing.", ["should not have put forward", "should have not putted forward", "should not had put forward"], "I think it was a mistake to put forward an untested hypothesis at the briefing.", "SHOULD", "You __ an untested hypothesis at the briefing.", "should not have put forward"], ["Had they found common ground earlier, they would have avoided the dispute.", 4, "__ common ground earlier, they would have avoided the dispute.", ["Had they found", "Had they find", "If had they found"], "If they had found common ground earlier, they would have avoided the dispute.", "HAD", "__ common ground earlier, they would have avoided the dispute.", "had they found"], ["Had she not had second thoughts, she might have signed the contract.", 4, "__ second thoughts, she might have signed the contract.", ["Had she not had", "Had not she had", "Had she not have"], "If she hadn’t had second thoughts, she might have signed the contract.", "NOT", "__ second thoughts, she might have signed the contract.", "had she not had"]]],
+setLabels: ["Set 1", "Set 2", "Set 3 · Negatives & inversion"],
+functions: ["Express regret about a past event", "Express a wish to have done something in the past", "State a preference about how the past could have been different", "Evaluate a past action", "Imagine the result of a different past condition"],
+functionNotes: ["Wish / if only + past perfect can express regret. Identify the actual event and imagine the opposite.", "Would like + to have + past participle looks back at something the speaker would have liked to do.", "Would prefer takes to have + past participle. Would rather / sooner takes have + past participle for your own action or a subject + past perfect for someone else’s.", "Should have + past participle evaluates a past choice. With you, it can sound like criticism.", "Had + subject + (not) + past participle is formal inversion. Keep the result in the past with would, could or might have."],
+});
+
+const mixedWishPractice = createPractice({
+previewOptions:[{"1": ["If only I had got sidetracked during yesterday’s meeting!", "If only I wouldn’t get sidetracked in meetings!"], "3": ["I wish you had agreed to", "I wish I could"], "6": ["If only I had made a decision on the spot!", "If only I didn’t have to make a decision on the spot!"], "8": ["I wish we had treated", "I wish we wouldn’t treat"]}, {"2": ["wish I hadn’t taken", "wish I could still take"], "4": ["I wish the committee had stopped treating the rules as though they were set in concrete.", "I wish the committee would start treating the rules as though they were set in concrete."], "7": ["I wish I’d had a wider repertoire of conversation starters when I was at school.", "I wish I had fewer conversation starters."], "9": ["wish we hadn’t replaced", "wish we could replace"]}],
+domPrefix:"mixed-wish-", prefix:"cae-wish-mixed-time-v1:",
+distractors:type => [(type+1)%4,(type+2)%4],
+functionDirection:"Identify the function and decide when the situation or desired change belongs.",
+transformationDirection:"Identify the time, the person and what actually happened. Use the key word unchanged and write 3 to 6 words. Contractions count as two words.",
+sets: [[["I wish my morning commute were shorter.", 0, "I wish my morning commute __ shorter.", ["were", "had been", "would have been"], "My morning commute is too long and I’d like it to be shorter.", "WISH", "I __ shorter.", "wish my morning commute were", "wish my morning commute was"], ["If only I hadn’t got sidetracked during yesterday’s meeting!", 1, "If only I __ sidetracked during yesterday’s meeting!", ["hadn’t got", "didn’t get", "wouldn’t get"], "I regret getting sidetracked during yesterday’s meeting.", "ONLY", "If __ sidetracked during yesterday’s meeting!", "only I had not got", "only I hadn’t got"], ["I wish I could join the discussion tomorrow, but I can’t attend.", 2, "I wish I __ join the discussion tomorrow, but I can’t attend.", ["could", "had been able to", "could have"], "I’d love to be able to join the discussion tomorrow, but I can’t.", "COULD", "I __ the discussion tomorrow.", "wish I could join"], ["I wish you would stop interrupting me. I keep losing my train of thought.", 3, "I wish you __ interrupting me. I keep losing my train of thought.", ["would stop", "had stopped", "could have stopped"], "Please stop interrupting me. I keep losing my train of thought.", "WISH", "I __ interrupting me. I keep losing my train of thought.", "wish you would stop", "wish you’d stop"], ["If only I felt more at ease in formal clothes!", 0, "If only I __ more at ease in formal clothes!", ["felt", "had felt yesterday", "would have felt"], "I feel ill at ease in formal clothes and I’d like that to be different.", "ONLY", "If __ at ease in formal clothes!", "only I felt more"], ["I wish I had swotted up on the grammar before yesterday’s exam.", 1, "I wish I __ up on the grammar before yesterday’s exam.", ["had swotted", "would swot", "could swot tomorrow"], "I regret not swotting up on the grammar before yesterday’s exam.", "WISH", "I __ up on the grammar before yesterday’s exam.", "wish I had swotted", "wish I’d swotted"], ["If only I could make a decision on the spot! I still need more information.", 2, "If only I __ a decision on the spot! I still need more information.", ["could make", "could have made", "had made"], "I’d like to be able to make a decision on the spot, but I need more information.", "ONLY", "If __ a decision on the spot!", "only I could make"], ["If only he wouldn’t sneer at other people’s pastimes!", 3, "If only he __ at other people’s pastimes!", ["wouldn’t sneer", "hadn’t sneered yesterday", "could have sneered"], "He keeps sneering at other people’s pastimes and I’d like him to stop.", "ONLY", "If __ at other people’s pastimes!", "only he would not sneer", "only he wouldn’t sneer"], ["I wish we hadn’t treated the rules as if they were set in concrete at last week’s meeting.", 1, "I wish we __ the rules as if they were set in concrete at last week’s meeting.", ["hadn’t treated", "wouldn’t treat", "didn’t usually treat"], "It was a mistake to treat the rules as if they were set in concrete at last week’s meeting.", "WISH", "I __ the rules as if they were set in concrete at last week’s meeting.", "wish we had not treated", "wish we hadn’t treated"], ["I wish their proposals were more in tune with public opinion.", 0, "I wish their proposals __ more in tune with public opinion.", ["were", "had been last year", "would have been"], "Their proposals are out of tune with public opinion and I’d like that to be different.", "WISH", "I __ more in tune with public opinion.", "wish their proposals were"]], [["I wish I could alleviate her suffering, but there’s little I can do.", 2, "I wish I __ alleviate her suffering, but there’s little I can do.", ["could", "had been able to", "would have been able to"], "I’d like to be able to alleviate her suffering, but there’s little I can do.", "COULD", "I __ her suffering.", "wish I could alleviate"], ["If only my command of English were stronger!", 0, "If only my command of English __ stronger!", ["were", "had been last year", "would have been"], "I’d like to have a better command of English now.", "ONLY", "If __ a better command of English now!", "only I had"], ["I wish I had taken that opportunity when it turned up.", 1, "I wish I __ that opportunity when it turned up.", ["had taken", "would take", "could take tomorrow"], "I regret not taking that opportunity when it turned up.", "WISH", "I __ that opportunity when it turned up.", "wish I had taken", "wish I’d taken"], ["If only the neighbours would stop throwing noisy parties every weekend!", 3, "If only the neighbours __ throwing noisy parties every weekend!", ["would stop", "had stopped last year", "could have stopped"], "The neighbours keep throwing noisy parties every weekend and I want them to stop.", "ONLY", "If __ throwing noisy parties every weekend!", "only the neighbours would stop"], ["I wish the committee would stop treating the rules as though they were set in concrete.", 3, "I wish the committee __ treating the rules as though they were set in concrete.", ["would stop", "had stopped before the vote", "could have stopped"], "The committee keeps treating the rules as though they were set in concrete. I’d like them to stop.", "WISH", "I __ treating the rules as though they were set in concrete.", "wish the committee would stop"], ["If only I could signpost the report’s conclusions more clearly, but I’m not sure how.", 2, "If only I __ the report’s conclusions more clearly, but I’m not sure how.", ["could signpost", "could have signposted", "had signposted"], "I’d like to be able to signpost the report’s conclusions more clearly, but I’m not sure how.", "ONLY", "If __ the report’s conclusions more clearly!", "only I could signpost"], ["If only I hadn’t let the situation get out of hand yesterday!", 1, "If only I __ the situation get out of hand yesterday!", ["hadn’t let", "wouldn’t let", "didn’t usually let"], "I regret letting the situation get out of hand yesterday.", "ONLY", "If __ the situation get out of hand yesterday!", "only I had not let", "only I hadn’t let"], ["I wish I had a wider repertoire of conversation starters.", 0, "I wish I __ a wider repertoire of conversation starters.", ["had", "had had at school", "would have had"], "My repertoire of conversation starters is limited and I’d like a wider one.", "WISH", "I __ a wider repertoire of conversation starters.", "wish I had"], ["We wish we could live within commuting distance of the city, but the fares are too high.", 2, "We wish we __ within commuting distance of the city, but the fares are too high.", ["could live", "could have lived", "had lived"], "We’d like to be able to live within commuting distance of the city, but the fares are too high.", "COULD", "We __ within commuting distance of the city.", "wish we could live"], ["I wish we had replaced the hit-and-miss procedure before last month’s launch.", 1, "I wish we __ the hit-and-miss procedure before last month’s launch.", ["had replaced", "would replace", "could replace tomorrow"], "We regret not replacing the hit-and-miss procedure before last month’s launch.", "WISH", "We __ the hit-and-miss procedure before last month’s launch.", "wish we had replaced", "wish we’d replaced"]]],
+setLabels: ["Set 1", "Set 2"],
+freshMeanings: [["", "I regret not commuting", " by train yesterday.", "I wish I had commuted", "I wish I hadn’t commuted", "I wish I could commute"], ["", "I’m fed up with the car going wrong every week.", "", "I wish the car wouldn’t keep going wrong.", "I wish the car hadn’t gone wrong last week.", "I wish I could drive the car every week."], ["", "I’d love to be able to spark conversation with the guests", " tomorrow.", "I wish I could spark conversation with the guests", "I wish I had sparred with experienced debaters", "I wish I could avoid sparring with experienced debaters"], ["", "It’s a shame I don’t feel at ease", " around senior colleagues.", "I wish I felt at ease", "I wish I had felt at ease", "I wish I didn’t feel at ease"], ["", "I regret frowning upon", " her unusual pastime.", "I wish I hadn’t frowned upon", "I wish I had frowned upon", "I wish I could frown upon"], ["", "It’s frustrating that you keep getting sidetracked", " every time we discuss the itinerary.", "I wish you wouldn’t keep getting sidetracked", "I wish you hadn’t got sidetracked yesterday", "I wish I wouldn’t keep getting sidetracked"], ["", "I’d like this proposal to be more in tune with", " what the clients want right now.", "I wish this proposal were more in tune with", "I wish this proposal had been more in tune with", "I wish this proposal were less in tune with"], ["", "I regret handling the complaint on the spot", " without consulting anyone.", "If only I hadn’t handled the complaint on the spot", "If only I had handled the complaint on the spot", "If only you hadn’t handled the complaint on the spot"], ["", "I’d love to be able to keep a stiff upper lip", " at tomorrow’s farewell.", "If only I could keep a stiff upper lip", "If only I had kept a stiff upper lip", "If only I could stop keeping a stiff upper lip"], ["", "Please stop letting the discussion get out of hand.", "", "I wish you would stop letting the discussion get out of hand.", "I wish I could let the discussion get out of hand.", "I wish the discussion hadn’t got out of hand yesterday."], ["", "I regret not marking the occasion", " with a party last year.", "If only I’d marked the occasion", "If only I hadn’t marked the occasion", "If only I could mark the occasion next year"], ["", "It’s a pity this stumbling block is still there.", "", "If only this stumbling block weren’t still there!", "If only this stumbling block had been there last week!", "If only this stumbling block would stay there!"]],
+functions: ["Wish for a different present situation", "Regret a completed past event", "Wish for an ability or opportunity now or in the future", "Want someone’s behaviour or a continuing situation to change"],
+functionNotes: ["Past simple describes the unreal alternative to a present state.", "Past perfect puts the imagined change before now. Check whether the action actually happened.", "Could + base verb expresses a desired ability or opportunity in the present or future.", "Would + base verb expresses the change the speaker wants. The current behaviour or situation is continuing or repeated."],
+});
+
+const reviewPractice = createPractice({
+previewOptions:[{"3": ["I wish my morning commute had been", "I wish my morning commute were not"], "6": ["If I were more meticulous, I would still have", "If I were less meticulous, I might not have"]}, {"2": ["I would like not to have called after the close shave.", "I would like you to have called after the close shave."], "7": ["I wish I had been able to", "I wish I didn’t have to"]}, {}, {"6": ["I wish I had been able to", "I wish I didn’t have to"]}, {"5": ["Had she not taken the opportunity when it turned up, she would have more", "Had she taken the opportunity when it turned up, she would have less"], "7": ["Had it", "If it had"]}, {}, {"1": ["Had he", "If he had"], "7": ["wish I could", "wish the team had agreed to"]}, {"4": ["Had the organisers", "If the organisers had"], "6": ["nothing I say", "what I’ve already said"]}],
+domPrefix:"review-", prefix:"cae-conditionals-review-v1:",
+distractors:type => ({"0": [1, 6], "1": [0, 2], "2": [1, 3], "3": [6, 7], "4": [18, 6], "5": [18, 1], "6": [7, 3], "7": [6, 3], "8": [9, 10], "9": [8, 11], "10": [8, 11], "11": [9, 10], "12": [9, 13], "13": [12, 10], "15": [3, 2], "16": [19, 17], "17": [20, 16], "18": [4, 7], "19": [21, 20], "20": [17, 1], "21": [19, 22], "22": [21, 19], "23": [13, 10]})[type],
+functionDirection:"Identify the function. For a conditional, decide when the condition and result apply. For wish and its alternatives, decide what the speaker wants to change or evaluate.",
+transformationDirection:"Preserve the meaning and time of both clauses. Use the key word unchanged and write 3 to 6 words. Contractions count as two words.",
+sets: [[["Should you happen to spot a trivial error, tell the editor.", 15, "__ a trivial error, tell the editor.", ["Should you happen to spot", "Had you happened to spot", "Were you happened to spot"], "If you happen to spot a trivial error, tell the editor.", "SHOULD", "__ a trivial error, tell the editor.", "Should you happen to spot"], ["You can borrow the album provided that you return it in a fortnight.", 1, "You can borrow the album __ in a fortnight.", ["provided that you return it", "even if you keep it", "unless you return it"], "You can borrow the album on condition that you return it in a fortnight.", "PROVIDED", "You can borrow the album __ in a fortnight.", "provided that you return it"], ["Had we explained it in layperson’s terms, she would understand it now.", 6, "__ in layperson’s terms, she would understand it now.", ["Had we explained it", "If we explain it", "Were we to explain it"], "If we had explained it in layperson’s terms, she would understand it now.", "HAD", "__ in layperson’s terms, she would understand it now.", "Had we explained it"], ["I wish my morning commute were shorter.", 8, "I __ shorter.", ["wish my morning commute were", "wish my morning commute had been yesterday", "wish my morning commute would have been"], "My morning commute is long and I would like it to be shorter.", "WISH", "I __ shorter.", "wish my morning commute were"], ["Whenever the printer goes wrong, the warning light flashes.", 0, "__ wrong, the warning light flashes.", ["Whenever the printer goes", "If the printer had gone", "If the printer were to go"], "Every time the printer goes wrong, the warning light flashes.", "WHENEVER", "__ wrong, the warning light flashes.", "Whenever the printer goes"], ["If only I hadn’t got sidetracked during the briefing!", 9, "If __ sidetracked during the briefing!", ["only I hadn’t got", "only I had got", "only I could get"], "I regret getting sidetracked during the briefing.", "ONLY", "If __ sidetracked during the briefing!", "only I hadn’t got"], ["If I were more meticulous, I wouldn’t have missed the typo yesterday.", 7, "__ more meticulous, I wouldn’t have missed the typo yesterday.", ["If I were", "If I become", "If I will be"], "I’m not a meticulous person, so I missed the typo yesterday.", "WERE", "__ more meticulous, I wouldn’t have missed the typo yesterday.", "If I were"], ["Had they acted on the spot, they might have avoided the delay.", 3, "__ on the spot, they might have avoided the delay.", ["Had they acted", "Should they act", "Were they to act"], "If they had acted on the spot, they might have avoided the delay.", "HAD", "__ on the spot, they might have avoided the delay.", "Had they acted"]], [["But for the warning, it would have been more than a close shave.", 4, "__ warning, it would have been more than a close shave.", ["But for the", "Because of the", "Even with the"], "If it hadn’t been for the warning, it would have been more than a close shave.", "BUT", "__ warning, it would have been more than a close shave.", "But for the"], ["I wish you would stop waffling during briefings.", 11, "I wish __ during briefings.", ["you would stop waffling", "you had stopped waffling yesterday", "you could have waffled"], "Please stop waffling during briefings.", "WOULD", "I wish __ during briefings.", "you would stop waffling"], ["I would like to have called after the close shave.", 23, "I would __ after the close shave.", ["like to have called", "like to call tomorrow", "like not to have called"], "If only I’d called after the close shave!", "LIKE", "I would __ after the close shave.", "like to have called"], ["Were the project to hit a stumbling block, what would you do?", 2, "__ a stumbling block, what would you do?", ["Were the project to hit", "Had the project hit", "Should the project had hit"], "Suppose the project hit a stumbling block. What would you do?", "WERE", "__ a stumbling block, what would you do?", "Were the project to hit"], ["I don’t know whether the noise will ease off.", 20, "I don’t know __ off.", ["whether the noise will ease", "that the noise has eased", "why the noise will ease"], "Will the noise from the roadworks ease off? I don’t know.", "WHETHER", "I don’t know __ off.", "whether the noise will ease"], ["Had we not treated the rules as set in concrete, we wouldn’t still be stuck.", 6, "__ the rules as set in concrete, we wouldn’t still be stuck.", ["Had we not treated", "If we don’t treat", "Should we not treat"], "We treated the rules as set in concrete, so we are still stuck.", "HAD", "__ the rules as set in concrete, we wouldn’t still be stuck.", "Had we not treated"], ["If I were more at ease in the public eye, I wouldn’t have turned down yesterday’s interview.", 7, "If I __ in the public eye, I wouldn’t have turned down yesterday’s interview.", ["were more at ease", "had been at ease tomorrow", "would be more at ease"], "I’m ill at ease in the public eye, so I turned down yesterday’s interview.", "WERE", "If I __ in the public eye, I wouldn’t have turned down yesterday’s interview.", "were more at ease"], ["I wish I could join the deep dive tomorrow.", 10, "I __ the deep dive tomorrow.", ["wish I could join", "wish I had joined", "wish I would have joined"], "I’d like to be able to join the deep dive tomorrow.", "COULD", "I __ the deep dive tomorrow.", "wish I could join"]], [["The order will stay the same unless the runner-up withdraws.", 1, "The order will stay the same __.", ["unless the runner-up withdraws", "even if the runner-up withdraws", "provided the winner withdraws"], "If the runner-up doesn’t withdraw, the order will stay the same.", "UNLESS", "The order will stay the same __.", "unless the runner-up withdraws"], ["If you will just flip through the album, I’ll point out the relevant page.", 21, "__ just flip through the album, I’ll point out the relevant page.", ["If you will", "If you refuse to", "Had you"], "Please just flip through the album and I’ll point out the relevant page.", "WILL", "__ just flip through the album, I’ll point out the relevant page.", "If you will"], ["If we were in a rural area, we would have needed a car last winter.", 7, "If we __ area, we would have needed a car last winter.", ["were in a rural", "are in a rural", "will be in a rural"], "We don’t live in a rural area, so we didn’t need a car last winter.", "WERE", "If we __ area, we would have needed a car last winter.", "were in a rural"], ["If it were not for this railway link, I wouldn’t be within commuting distance of the city.", 18, "If __ this railway link, I wouldn’t be within commuting distance of the city.", ["it were not for", "it had not been for", "it will not be for"], "Without this railway link, I wouldn’t be within commuting distance of the city.", "WERE", "If __ this railway link, I wouldn’t be within commuting distance of the city.", "it were not for"], ["Whenever cheese goes mouldy, I throw it away.", 0, "__ mouldy, I throw it away.", ["Whenever cheese goes", "If cheese had gone", "Were cheese to have gone"], "Every time cheese goes mouldy, I throw it away.", "WHENEVER", "__ mouldy, I throw it away.", "Whenever cheese goes"], ["Had she kept the secret, he would trust her now.", 6, "__ secret, he would trust her now.", ["Had she kept the", "Should she keep the", "Were she to keep the"], "If she had kept the secret, he would trust her now.", "HAD", "__ secret, he would trust her now.", "Had she kept the"], ["I wish I had explained the prominent feature in layperson’s terms.", 9, "I __ the prominent feature in layperson’s terms.", ["wish I had explained", "wish I hadn’t explained", "wish I could explain now"], "I regret not explaining the prominent feature in layperson’s terms.", "WISH", "I __ the prominent feature in layperson’s terms.", "wish I had explained"], ["You should not have treated the complaint as trivial.", 12, "You __ the complaint as trivial.", ["should not have treated", "should have treated", "should not had treated"], "It was a mistake to treat the complaint as trivial.", "SHOULD", "You __ the complaint as trivial.", "should not have treated"]], [["Had the team not let things get out of hand, the team wouldn’t need help now.", 6, "__ things get out of hand, the team wouldn’t need help now.", ["Had the team not let", "Should the team not let", "Were the team to let"], "If the team hadn’t let things get out of hand, it wouldn’t need help now.", "HAD", "__ things get out of hand, the team wouldn’t need help now.", "Had the team not let"], ["I’ll explain the figures again if it will help a layperson.", 22, "I’ll explain the figures again __ a layperson.", ["if it will help", "even if it cannot help", "because it already helped"], "I’ll explain the figures again if doing so is going to help a layperson.", "WILL", "I’ll explain the figures again __ a layperson.", "if it will help"], ["If only I felt more at ease around the foremost experts!", 8, "If __ at ease around the foremost experts!", ["only I felt more", "only I had felt more yesterday", "only I would have felt more"], "I feel ill at ease around the foremost experts and would prefer to feel more relaxed.", "ONLY", "If __ at ease around the foremost experts!", "only I felt more"], ["Were I to change my tune, people would notice.", 2, "__ change my tune, people would notice.", ["Were I to", "Had I been to", "Should I have"], "If I decided to change my tune, people would notice.", "WERE", "__ change my tune, people would notice.", "Were I to"], ["We aren’t sure whether the response will be tangible.", 20, "We aren’t sure __ tangible.", ["whether the response will be", "that the response has been", "why the response will be"], "Will the response be tangible? We aren’t sure.", "WHETHER", "We aren’t sure __ tangible.", "whether the response will be"], ["If I were equipped with a wider repertoire, I wouldn’t have struggled to spark conversation yesterday.", 7, "If I __ repertoire, I wouldn’t have struggled to spark conversation yesterday.", ["were equipped with a wider", "had been equipped tomorrow with a wider", "would be equipped with a wider"], "My repertoire of conversation starters is limited, so I struggled to spark conversation yesterday.", "WERE", "If I __ repertoire, I wouldn’t have struggled to spark conversation yesterday.", "were equipped with a wider"], ["I wish I could take part in the deep dive tomorrow.", 10, "I __ in the deep dive tomorrow.", ["wish I could take part", "wish I had taken part", "wish I would have taken part"], "I’d love to be able to take part in the deep dive tomorrow.", "COULD", "I __ in the deep dive tomorrow.", "wish I could take part"], ["Had the driver not slowed down, the close shave could have been a serious collision.", 3, "__ down, the close shave could have been a serious collision.", ["Had the driver not slowed", "Should the driver not slow", "Were the driver to slow"], "If the driver hadn’t slowed down, the close shave could have been a serious collision.", "HAD", "__ down, the close shave could have been a serious collision.", "Had the driver not slowed"]], [["If he were not inclined to waffle when nervous, he wouldn’t have lost his train of thought yesterday.", 7, "If he __ to waffle when nervous, he wouldn’t have lost his train of thought yesterday.", ["were not inclined", "had not been inclined tomorrow", "would not be inclined"], "He waffles when nervous, and that was why he lost his train of thought yesterday.", "WERE", "If he __ to waffle when nervous, he wouldn’t have lost his train of thought yesterday.", "were not inclined"], ["I wish he would stop scrolling through his phone while I’m talking.", 11, "I wish __ through his phone while I’m talking.", ["he would stop scrolling", "he had stopped scrolling last week", "he would start scrolling"], "I’m fed up with him scrolling through his phone while I’m talking.", "WOULD", "I wish __ through his phone while I’m talking.", "he would stop scrolling"], ["I wish I had not dismissed the problem as trivial.", 9, "I __ the problem as trivial.", ["wish I had not dismissed", "wish I had dismissed", "wish I could dismiss"], "I regret dismissing the problem as trivial.", "WISH", "I __ the problem as trivial.", "wish I had not dismissed"], ["Whenever he gets sidetracked, the discussion loses focus.", 0, "__ sidetracked, the discussion loses focus.", ["Whenever he gets", "If he had got", "Were he to have got"], "Every time he gets sidetracked, the discussion loses focus.", "WHENEVER", "__ sidetracked, the discussion loses focus.", "Whenever he gets"], ["I would prefer to have made a decision on the spot.", 13, "I would __ a decision on the spot.", ["prefer to have made", "prefer not to have made", "prefer have made"], "I would rather have made a decision on the spot.", "PREFER", "I would __ a decision on the spot.", "prefer to have made"], ["Had she taken the opportunity when it turned up, she would have more experience now.", 6, "__ when it turned up, she would have more experience now.", ["Had she taken the opportunity", "Should she take the opportunity", "Were she to take the opportunity"], "She didn’t take the opportunity when it turned up, so she has less experience now.", "HAD", "__ when it turned up, she would have more experience now.", "Had she taken the opportunity"], ["If you happen to turn up during the rehearsal, keep quiet.", 16, "If __ during the rehearsal, keep quiet.", ["you happen to turn up", "you had happened to turn up", "you refuse to turn up"], "If you turn up by chance during the rehearsal, keep quiet.", "HAPPEN", "If __ during the rehearsal, keep quiet.", "you happen to turn up"], ["Had it not been for the grant, we couldn’t have spearheaded the project.", 5, "__ the grant, we couldn’t have spearheaded the project.", ["Had it not been for", "Were it not been for", "Should it not have been for"], "If it hadn’t been for the grant, we couldn’t have spearheaded the project.", "HAD", "__ the grant, we couldn’t have spearheaded the project.", "Had it not been for"]], [["But for the last-minute vote, we would have lost by a tiny margin.", 4, "__ vote, we would have lost by a tiny margin.", ["But for the last-minute", "Even with the last-minute", "Because of the last-minute"], "If it hadn’t been for the last-minute vote, we would have lost by a tiny margin.", "BUT", "__ vote, we would have lost by a tiny margin.", "But for the last-minute"], ["You should not have accepted their offer grudgingly.", 12, "You __ their offer grudgingly.", ["should not have accepted", "should have accepted", "should have accept"], "I think it was a mistake for you to accept their offer grudgingly.", "SHOULD", "You __ their offer grudgingly.", "should not have accepted"], ["Had she taken the advice seriously, her efforts might not have been in vain.", 3, "__ seriously, her efforts might not have been in vain.", ["Had she taken the advice", "Should she take the advice", "Were she to take the advice"], "If she had taken the advice seriously, her efforts might not have been in vain.", "HAD", "__ seriously, her efforts might not have been in vain.", "Had she taken the advice"], ["Had we found a way to turn the tide, the firm would be solvent now.", 6, "__ to turn the tide, the firm would be solvent now.", ["Had we found a way", "Should we find a way", "Were we to find a way"], "If we’d found a way to turn the tide, the firm would be solvent now.", "HAD", "__ to turn the tide, the firm would be solvent now.", "Had we found a way"], ["I wish I had a more prominent role.", 8, "I __ a more prominent role.", ["wish I had", "wish I had had last year", "wish I would have had"], "I don’t have a prominent role and would like a more prominent one.", "WISH", "I __ a more prominent role.", "wish I had"], ["You may take a deep dive into the data as long as you keep the details secret.", 1, "You may take a deep dive into the data __ the details secret.", ["as long as you keep", "even if you publicise", "unless you keep"], "You may take a deep dive into the data on condition that you keep the details secret.", "LONG", "You may take a deep dive into the data __ the details secret.", "as long as you keep"], ["If the sponsor will not fund the project, we’ll shelve it.", 19, "If __ the project, we’ll shelve it.", ["the sponsor will not fund", "the sponsor cannot have funded", "the sponsor will willingly fund"], "If the sponsor refuses to fund the project, we’ll shelve it.", "WILL", "If __ the project, we’ll shelve it.", "the sponsor will not fund"], ["If I were comfortable in the public eye, I would have spoken yesterday.", 7, "If I __ the public eye, I would have spoken yesterday.", ["were comfortable in", "had been comfortable in tomorrow", "would be comfortable in"], "I dislike being in the public eye, so I refused to speak yesterday.", "WERE", "If I __ the public eye, I would have spoken yesterday.", "were comfortable in"]], [["If only I had not put my warning in the margin!", 9, "If __ my warning in the margin!", ["only I had not put", "only I had put", "only I could put"], "I regret putting my warning in the margin rather than discussing it.", "ONLY", "If __ my warning in the margin!", "only I had not put"], ["Had he not ignored the signs, the problem wouldn’t be a stumbling block now.", 6, "__ signs, the problem wouldn’t be a stumbling block now.", ["Had he not ignored the", "Should he not ignore the", "Were he to ignore the"], "If he hadn’t ignored the signs, the problem wouldn’t be a stumbling block now.", "HAD", "__ signs, the problem wouldn’t be a stumbling block now.", "Had he not ignored the"], ["I would rather you had signposted the conclusions more clearly.", 13, "I would __ the conclusions more clearly.", ["rather you had signposted", "rather you had not signposted", "rather I had signposted"], "I wish you had signposted the conclusions more clearly.", "RATHER", "I would __ the conclusions more clearly.", "rather you had signposted"], ["His efforts were in vain. If that is the case, we need another plan.", 17, "His efforts were in vain. If __, we need another plan.", ["that is the case", "the opposite is true", "that will become the case"], "If it’s true that his efforts were in vain, we need another plan.", "CASE", "His efforts were in vain. If __, we need another plan.", "that is the case"], ["If I were willing to speak on the spot, I would have challenged the speaker yesterday.", 7, "If I __ on the spot, I would have challenged the speaker yesterday.", ["were willing to speak", "had been willing tomorrow to speak", "would be willing to speak"], "I’m reluctant to speak on the spot, so I didn’t challenge the speaker yesterday.", "WERE", "If I __ on the spot, I would have challenged the speaker yesterday.", "were willing to speak"], ["Had it not been for your comments, the debate would have got out of hand.", 5, "__ your comments, the debate would have got out of hand.", ["Had it not been for", "Should it not have been for", "Were it not been for"], "If it hadn’t been for your comments, the debate would have got out of hand.", "HAD", "__ your comments, the debate would have got out of hand.", "Had it not been for"], ["Were I not to agree to spearhead the project, what would happen next?", 2, "__ to spearhead the project, what would happen next?", ["Were I not to agree", "Had I not agreed", "Should I have agreed"], "If I were not to agree to spearhead the project, what would happen next?", "WERE", "__ to spearhead the project, what would happen next?", "Were I not to agree"], ["I wish the team would stop getting sidetracked.", 11, "I wish __ getting sidetracked.", ["the team would stop", "the team had stopped last week", "the team would start"], "I want the team to stop getting sidetracked.", "WOULD", "I wish __ getting sidetracked.", "the team would stop"]], [["I should not have taken such a foolhardy risk.", 12, "I __ such a foolhardy risk.", ["should not have taken", "should have taken", "should not have take"], "I think I made a mistake by taking such a foolhardy risk.", "SHOULD", "I __ such a foolhardy risk.", "should not have taken"], ["I wish I could alleviate her suffering.", 10, "I __ her suffering.", ["wish I could alleviate", "wish I had alleviated", "wish I could not alleviate"], "I’d love to be able to alleviate her suffering.", "COULD", "I __ her suffering.", "wish I could alleviate"], ["The rules can change provided that the panel agrees.", 1, "The rules can change __.", ["provided that the panel agrees", "even if the panel objects", "unless the panel agrees"], "The rules can change on condition that the panel agrees.", "PROVIDED", "The rules can change __.", "provided that the panel agrees"], ["Had we set off a fortnight earlier, we’d be home now.", 6, "__ earlier, we’d be home now.", ["Had we set off a fortnight", "Should we set off a fortnight", "Were we to set off a fortnight"], "If we’d set off a fortnight earlier, we’d be home now.", "HAD", "__ earlier, we’d be home now.", "Had we set off a fortnight"], ["Had the organisers not acted on the spot, the discussion might have got out of hand.", 3, "__ on the spot, the discussion might have got out of hand.", ["Had the organisers not acted", "Should the organisers not act", "Were the organisers to act"], "If the organisers hadn’t acted on the spot, the discussion might have got out of hand.", "HAD", "__ on the spot, the discussion might have got out of hand.", "Had the organisers not acted"], ["Should you not lose your train of thought, you can continue without looking at your notes.", 15, "__ your train of thought, you can continue without looking at your notes.", ["Should you not lose", "Had you not lost", "Were you to lose"], "If you don’t lose your train of thought, you can continue without looking at your notes.", "SHOULD", "__ your train of thought, you can continue without looking at your notes.", "Should you not lose"], ["I’ll go into more detail if it will help the layperson.", 22, "I’ll go into more detail __ the layperson.", ["if it will help", "because it did help", "even if it harms"], "I’ll go into more detail if doing so will help the layperson.", "WILL", "I’ll go into more detail __ the layperson.", "if it will help"], ["If she were at ease in formal clothes, she wouldn’t have chosen scruffy jeans for yesterday’s event.", 7, "If she __ formal clothes, she wouldn’t have chosen scruffy jeans for yesterday’s event.", ["were at ease in", "had been at ease tomorrow in", "would be at ease in"], "She isn’t at ease in formal clothes, so she chose scruffy jeans for yesterday’s event.", "WERE", "If she __ formal clothes, she wouldn’t have chosen scruffy jeans for yesterday’s event.", "were at ease in"]]],
+setLabels: ["Set 1", "Set 2", "Set 3", "Set 4", "Set 5", "Set 6", "Set 7", "Set 8"],
+freshMeanings: [["", "If we had checked the figures, the plan would be viable now.", "", "Had we checked the figures, the plan would be viable now.", "If we checked the figures, the plan might be viable next year.", "Had we checked the figures, the plan would have been viable yesterday."], ["", "If I were less reluctant to ask questions, I would have challenged the speaker yesterday.", "", "My reluctance to ask questions stopped me from challenging the speaker yesterday.", "I challenged the speaker yesterday despite my reluctance to ask questions.", "I would challenge the speaker tomorrow if I were less reluctant to ask questions."], ["", "I regret giving you an answer", " on the spot.", "I wish I had not given you an answer", "I wish I had given you an answer", "I wish I could give you an answer"], ["", "If you need to flip through the archive", ", ask the librarian.", "Should you need to flip through the archive", "Unless you need to flip through the archive", "Had you needed to flip through the archive"], ["", "If the procedure had been less hit-and-miss, we wouldn’t be so far behind now.", "", "Had the procedure been more reliable, we wouldn’t be so far behind now.", "Had the procedure been more reliable, we would have finished yesterday.", "If the procedure became more reliable, we would catch up next month."], ["", "Without the grant", ", we couldn’t have taken a deep dive into the archives.", "Had it not been for the grant", "Were it not for the grant, we couldn’t take a deep dive into the archives now", "Because of the grant"], ["", "I regret not reading the note", " in the margin.", "If only I’d read the note", "If only I hadn’t read the note", "If only I could read the note tomorrow"], ["Check the milk. ", "Whenever it goes off", ", it smells sour.", "Every time it goes off", "If it had gone off yesterday", "If it went off tomorrow"], ["", "If he hadn’t made a decision on the spot, he wouldn’t be in this position now.", "", "Had he not made a decision on the spot, he wouldn’t be in this position now.", "Had he made a decision on the spot, he wouldn’t be in this position now.", "If he made a decision now, he wouldn’t be in this position tomorrow."], ["", "If she were a more meticulous editor, she would have spotted the error yesterday.", "", "She isn’t meticulous enough, which is why she missed the error yesterday.", "She was unusually meticulous yesterday and spotted the error.", "She’ll spot the next error when she becomes more meticulous."], ["I’ll rephrase the instructions ", "if doing so will help a layperson", ".", "if it will help a layperson", "even if it won’t help a layperson", "because it helped a layperson"], ["", "I’d prefer to have called sooner", " after the close shave.", "I’d rather have called sooner", "I’d rather not have called", "I’d rather you had called sooner"], ["", "If you came across the runner-up by chance", ", what would you ask?", "If you happened to come across the runner-up", "If you deliberately ignored the runner-up", "If you had already interviewed the runner-up"], ["", "If the organisers hadn’t listened to her, they wouldn’t have turned the tide.", "", "Had the organisers not listened to her, they wouldn’t have turned the tide.", "Had the organisers listened to her, they wouldn’t have turned the tide.", "If the organisers listen to her, they’ll turn the tide."], ["", "I wish I had a more prominent role", " in the project.", "If only I had a more prominent role", "If only I had had a more prominent role last year", "If only I could give up my prominent role"], ["You can use the material ", "on condition that you keep the source secret", ".", "provided you keep the source secret", "even if you reveal the source", "unless you keep the source secret"], ["", "If I hadn’t turned down the interview, I’d be in the public eye now.", "", "Had I not turned down the interview, I’d be in the public eye now.", "Had I turned down the interview, I’d be in the public eye now.", "Were I to turn down the interview, I’d be in the public eye next month."], ["", "I wish you would stop treating my concerns as trivial.", "", "Please stop treating my concerns as trivial.", "I wish you hadn’t treated my concerns as trivial yesterday.", "I wish I could treat your concerns as trivial."], ["", "The project will still go ahead if the sponsor doesn’t withdraw.", "", "Unless the sponsor withdraws, the project will still go ahead.", "Even if the sponsor withdraws, the project will still go ahead.", "Only after the sponsor withdraws will the project go ahead."], ["", "I don’t know whether she’ll speak grudgingly.", "", "I don’t know if she’ll speak grudgingly.", "I don’t know why she’ll speak grudgingly.", "I don’t know that she spoke grudgingly."], ["", "If he were comfortable speaking on the spot, he would have answered yesterday.", "", "He isn’t comfortable speaking on the spot, so he didn’t answer yesterday.", "He wasn’t comfortable speaking on the spot yesterday, but he answered anyway.", "He is comfortable speaking on the spot and will answer tomorrow."], ["", "If you should get sidetracked during the talk", ", refer to the outline.", "Should you get sidetracked during the talk", "Had you got sidetracked during the talk", "Were you sidetracked during yesterday’s talk"], ["I couldn’t have sparked conversation ", "without her help", ".", "if it hadn’t been for her help", "even with her help", "because she helped"], ["", "It was a mistake to waffle", " about the figures.", "I shouldn’t have waffled", "I couldn’t have waffled", "I should have waffled"], ["", "If we’d spent a fortnight training, we would feel less ill at ease now.", "", "Had we spent a fortnight training, we would feel less ill at ease now.", "Were we to spend a fortnight training, we might feel less ill at ease afterwards.", "Had we spent a fortnight training, we would have felt less ill at ease yesterday."], ["", "Please just sign here", " and I’ll send you a copy of the account.", "If you’ll just sign here,", "If you refuse to sign here,", "If you had signed here,"], ["", "If only I could alleviate his suffering.", "", "I wish I were able to alleviate his suffering.", "I wish I had alleviated his suffering.", "I wish his suffering would get worse."], ["", "If it weren’t for your repertoire of stories", ", these talks would be dull.", "Without your repertoire of stories", "Without your repertoire of stories, these talks would have been dull last year", "Even with your repertoire of stories"], ["", "Had she not signposted her conclusions", ", the report would be harder to follow now.", "If she hadn’t signposted her conclusions", "If she had signposted her conclusions", "If she signposts her conclusions now"], ["", "If he were more at ease around the foremost experts, he would have joined the panel last year.", "", "He’s ill at ease around the foremost experts, so he didn’t join the panel last year.", "He joined the panel last year despite feeling ill at ease around the experts.", "He’ll join the panel after he gets used to being around the experts."], ["", "I’d sooner have kept the news secret.", "", "I’d prefer to have kept the news secret.", "I’d prefer not to have kept the news secret.", "I’d rather you had kept the news secret."], ["", "If I agreed to spearhead the initiative", ", how would you support me?", "Were I to agree to spearhead the initiative", "Had I agreed to spearhead the initiative", "Since I have agreed to spearhead the initiative"], ["", "If the publisher refuses to address the complaint", ", I’ll write to the board.", "If the publisher won’t address the complaint", "If the publisher can’t address the complaint", "If the publisher has already addressed the complaint"], ["", "But for the navigator’s quick thinking", ", the close shave would have become a disaster.", "If it hadn’t been for the navigator’s quick thinking", "Because of the navigator’s quick thinking", "Even with the navigator’s quick thinking"], ["", "If I had drawn the line earlier, things wouldn’t be out of hand now.", "", "Had I drawn the line earlier, things wouldn’t be out of hand now.", "Were I to draw the line tomorrow, things might not get out of hand later.", "Had I not drawn the line earlier, things wouldn’t be out of hand now."], ["", "If you need to get in touch with the runner-up", ", call the organiser.", "Should you need to get in touch with the runner-up", "Had you needed to get in touch with the runner-up", "Unless you need to get in touch with the runner-up"], ["", "I wish I hadn’t scrolled through my phone", " during the closing remarks.", "I regret scrolling through my phone", "I regret not scrolling through my phone", "I wish I could scroll through my phone"], ["", "Every time my car goes wrong", ", I commute by train.", "Whenever my car goes wrong", "Unless my car goes wrong", "Only if my car had gone wrong yesterday"]],
+functions: ["Describe a general rule or recurring result", "Give a condition for a possible future outcome", "Imagine a hypothetical present or future situation", "Imagine a different past condition and its past result", "Imagine a past outcome without a particular factor", "Use inversion to remove a real factor from an imagined past", "Imagine how a different past would change the present", "Imagine how a different present or general state would have changed the past", "Wish a present situation were different", "Regret an event or decision in the past", "Wish for an ability or opportunity now or in the future", "Wish for a change in behaviour or a continuing situation", "Judge a past action or decision", "Express a preference about a past action", "Use will after if for a polite request or to describe a result", "Introduce a possible future situation with formal inversion", "Allow for a chance event", "Draw a conclusion from information just given", "Imagine a present situation without a real factor", "Describe a refusal", "Report uncertainty in an indirect question", "Make a polite request by asking for willingness", "Make an action conditional on its expected benefit", "Say what you would have liked to do in the past"],
+functionNotes: ["A zero conditional links a recurring condition to its usual result.", "A first conditional or equivalent such as provided or unless sets an open future condition.", "Were + subject + to-infinitive is a formal way of introducing a hypothetical present or future condition.", "This is a third conditional. Both the condition and the result are in the past.", "But for + noun phrase means if it had not been for in this past context.", "Had it not been for is the inverted form of if it had not been for.", "Mixed conditional: past perfect in the condition, would + base verb in the present result.", "Mixed conditional: past simple or were for the present/general condition, would have + past participle for the past result.", "The past simple after wish or if only expresses an unreal present situation.", "The past perfect after wish or if only imagines a different past.", "Could + base verb expresses a desired ability or opportunity.", "Wish + would expresses the change the speaker wants to see.", "Should or shouldn’t have + past participle evaluates what happened in the past.", "Would rather/sooner have and would prefer to have express a preference about the past.", "Will after if can express willingness or an expected benefit of an action.", "Should + subject + base verb can replace if + subject + should/base verb in a tentative future condition.", "If you happen to introduces something that may occur by chance.", "If that is the case introduces a conclusion based on what has just been said.", "If it were not for + noun phrase introduces an imagined situation without a present factor.", "Won’t after if can mean refuses to.", "Whether or if can introduce an indirect yes/no question. Use statement word order.", "If you will can make a formal polite request.", "If it will introduces a possible consequence of the action being offered.", "Would like to have + past participle expresses something the speaker would have liked to do."],
+});
+
+function selectProfile(nextProfile) {
+  const previousProfile = activeProfile;
+  activeProfile = nextProfile;
+  nameInput.value = activeProfile;
+  writeStorage(activeProfileKey, activeProfile);
+  presentPractice.switchProfile(previousProfile);
+  thirdPractice.switchProfile(previousProfile);
+  wishPractice.switchProfile(previousProfile);
+  mixedWishPractice.switchProfile(previousProfile);
+  reviewPractice.switchProfile(previousProfile);
+}
+profileForm.onsubmit = event => {
+  event.preventDefault();
+  const name = nameInput.value.trim();
+  if (name) selectProfile(name);
+};
+guestButton.onclick = () => selectProfile("");
+nameInput.value = activeProfile;
+showProfileStatus();
+const topicButtons = [...document.querySelectorAll('#topics button')];
+function showTopic(topic) {
+  document.documentElement.dataset.topic = topic;
+  for (const button of topicButtons) {
+    const selected = button.dataset.page === topic;
+    button.setAttribute('aria-pressed',selected);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+const topicFromHash = () => {
+  const topic = location.hash.slice(1);
+  showTopic(topicButtons.some(button => button.dataset.page === topic) ? topic : 'present');
+};
+for (const button of topicButtons) button.onclick = () => {
+  showTopic(button.dataset.page);
+  location.hash = button.dataset.page;
+};
+addEventListener('hashchange',topicFromHash);
+topicFromHash();
 </script>
 </html>
