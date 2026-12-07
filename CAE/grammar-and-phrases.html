@@ -22,12 +22,29 @@ button.wrong { background: #fae4e6; color: #842735; }
 #feedback { min-height: 3em; margin: .9rem 0; }
 input { width: min(16rem, 100%); }
 [hidden] { display: none !important; }
+
+.print-actions { margin-top: 1rem; }
+#print-sheet { display: none; }
+@page { margin: 15mm; }
+@media print {
+  :root { background: white; color: black; font-size: 11pt; }
+  main { display: none; }
+  #print-sheet { display: block; }
+  #print-sheet h1 { font-size: 20pt; }
+  #print-sheet h2 { font-size: 14pt; break-after: avoid; }
+  #print-sheet li { margin-bottom: .65rem; break-inside: avoid; }
+  .print-options { font-size: .9em; }
+}
 </style>
 </head>
 <body>
 <main>
 <h1>CAE Grammar &amp; Phrases</h1>
 <nav id="sections" aria-label="Practice sections"></nav>
+<div class="actions print-actions" aria-label="Print worksheets">
+<button id="print-section">Print this section</button>
+<button id="print-all">Print all sections</button>
+</div>
 <section class="card" aria-label="Exercise">
 <div id="status" role="status"></div>
 <h2 id="prompt" tabindex="-1"></h2>
@@ -47,6 +64,7 @@ input { width: min(16rem, 100%); }
 </div>
 </section>
 </main>
+<article id="print-sheet" aria-hidden="true"></article>
 <script>
 'use strict';
 const data = {
@@ -100,6 +118,41 @@ const data = {
     ['The workshops helped students develop a greater awareness ___ cultural traditions.', 'of', 'for', 'with', 'awareness of something', 'The exchange fostered a greater awareness ___ local traditions.', 'of']
   ]
 };
+const mixedName = 'Mixed Practice';
+const mixedCues = [
+  'BE', 'CONSULT', 'Complete the tentative recommendation.', 'ASCERTAIN',
+  'REVISE', 'TAKE', 'BE', 'RECOGNISE', 'CHECK', 'BOOK · negative', 'ASCERTAIN',
+  'RECOMMEND · negative', 'BUILD', 'CLASH', 'SEEM', 'Relative pronoun',
+  'Contrast linker', 'ENJOY', 'BE + BAD', 'Add a more serious point.',
+  'Contrast linker', 'RAISE'
+];
+const phraseCues = [
+  'Ends of the fingers', 'Preposition', 'Preposition', 'Summary',
+  'Preposition', 'Start using', 'Shared position', 'Having both advantages and disadvantages',
+  'Variety', 'A large amount', 'Go', 'Preposition'
+];
+const mixedItems = new Map(Object.entries(data).flatMap(([group, items]) =>
+  items.map((item, index) => [item, group === 'Phrases'
+    ? {prompt: item.at(-2), answer: item.at(-1), note: item.at(-3), cue: phraseCues[index]}
+    : {prompt: item[0], answer: item[1], note: item.at(-1),
+       cue: group === 'Articles' ? 'Article or Ø' : mixedCues[index]}])
+));
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+  }
+  return shuffled;
+}
+function exercise(item, section, mode) {
+  if (section === mixedName) return mixedItems.get(item);
+  if (mode === 'typing') return {prompt: item.at(-2), answer: item.at(-1), note: item.at(-3)};
+  return {prompt: item[0], answer: item[1], note: item.at(section === 'Phrases' ? -3 : -1)};
+}
+function optionsFor(item, group) {
+  return item.slice(1, group === 'Phrases' ? -3 : -1);
+}
 const byId = id => document.getElementById(id);
 const normalize = value => value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[–‑]/g, '-');
 let section = 'Grammar';
@@ -111,9 +164,13 @@ let missed;
 let mastered;
 let firstCorrect;
 let answered;
+let total;
+let mixedOrder = [];
 function start(newMode = 'quiz') {
-  mode = newMode;
-  queue = data[section];
+  mode = section === mixedName ? 'typing' : newMode;
+  if (section === mixedName) mixedOrder = shuffle(mixedItems.keys());
+  queue = section === mixedName ? mixedOrder : data[section];
+  total = queue.length;
   round = 1;
   index = 0;
   missed = [];
@@ -125,9 +182,16 @@ function render() {
   answered = false;
   const item = queue[index];
   byId('status').textContent = item
-    ? `${round === 1 ? (mode === 'quiz' ? 'Quiz' : 'Typing') : 'Retry mistakes'} · ${index + 1}/${queue.length} · ${mastered}/${data[section].length} mastered`
-    : `Complete · ${firstCorrect}/${data[section].length} correct in round one`;
-  byId('prompt').textContent = item ? (mode === 'quiz' ? item[0] : item.at(-2)) : 'All items mastered';
+    ? `${round === 1 ? (mode === 'quiz' ? 'Quiz' : 'Typing') : 'Retry mistakes'} · ${index + 1}/${queue.length} · ${mastered}/${total} mastered`
+    : `Complete · ${firstCorrect}/${total} correct in round one`;
+  const task = item && exercise(item, section, mode);
+  byId('prompt').textContent = task
+    ? task.prompt + (task.cue ? ' (' + task.cue + ')' : '')
+    : 'All items mastered';
+  byId('print-section').textContent = 'Print ' + section;
+  byId('typing').querySelector('label').textContent = section === mixedName
+    ? 'Type the missing part. Enter Ø or 0 if no article is needed.'
+    : 'Type the missing words';
   byId('choices').replaceChildren();
   byId('typing').hidden = !item || mode !== 'typing';
   byId('answer').value = '';
@@ -136,9 +200,9 @@ function render() {
   byId('feedback').textContent = '';
   byId('next').hidden = true;
   byId('type-round').hidden = !!item || section !== 'Phrases' || mode !== 'quiz';
-  byId('restart').textContent = mode === 'typing' ? 'Back to quiz' : 'Start again';
+  byId('restart').textContent = mode === 'typing' && section === 'Phrases' ? 'Back to quiz' : 'Start again';
   if (item && mode === 'quiz') {
-    const options = item.slice(1, section === 'Phrases' ? -3 : -1);
+    const options = optionsFor(item, section);
     const shift = (data[section].indexOf(item) + round) % options.length;
     for (const option of [...options.slice(shift), ...options.slice(0, shift)]) {
       const button = document.createElement('button');
@@ -155,10 +219,19 @@ function check(value) {
   if (answered || !normalize(value)) return;
   answered = true;
   const item = queue[index];
-  const typing = mode === 'typing';
-  const expected = typing ? item.at(-1) : item[1];
-  const sentence = (typing ? item.at(-2) : item[0]).replace('___', expected === 'Ø' ? '' : expected).replace(/ +/g, ' ');
-  const correct = normalize(value) === normalize(expected);
+  const {prompt, answer: expected, note} = exercise(item, section, mode);
+  const omitArticle = expected === 'Ø';
+  const sentence = prompt.replace('___', omitArticle ? '' : expected).replace(/ +/g, ' ');
+  const alternatives = {
+    'what’s worse': ["what is worse", "worse still", "even worse"],
+    'was': ['were'],
+    'whereas': ['while'],
+    'double-edged': ['double edged'],
+    'recognised': ['recognized']
+  };
+  const clean = input => normalize(input).replace(/[’‘]/g, "'");
+  const correct = [expected, ...(alternatives[expected] ?? []), ...(omitArticle ? ['0', '-', 'no article'] : [])]
+    .some(answer => clean(answer) === clean(value));
   if (correct) {
     mastered++;
     if (round === 1) firstCorrect++;
@@ -172,7 +245,7 @@ function check(value) {
   }
   byId('answer').disabled = true;
   byId('check').disabled = true;
-  byId('feedback').textContent = correct ? `Correct. ${sentence}` : `${sentence} — ${item.at(typing || section === 'Phrases' ? -3 : -1)}`;
+  byId('feedback').textContent = correct ? `Correct. ${sentence}` : `${sentence} — ${note}`;
   byId('next').textContent = index + 1 < queue.length ? 'Next' : missed.length ? 'Retry mistakes' : 'Finish';
   byId('next').hidden = false;
   byId('next').focus();
@@ -193,7 +266,40 @@ byId('typing').onsubmit = event => {
 };
 byId('type-round').onclick = () => start('typing');
 byId('restart').onclick = () => start();
-for (const name of Object.keys(data)) {
+function printWorksheet(groups) {
+  const sheet = byId('print-sheet');
+  sheet.replaceChildren();
+  const add = (parent, tag, content) => {
+    const node = document.createElement(tag);
+    node.textContent = content;
+    parent.append(node);
+    return node;
+  };
+  add(sheet, 'h1', 'CAE Grammar & Phrases');
+  for (const group of groups) {
+    add(sheet, 'h2', group);
+    const mixed = group === mixedName;
+    add(sheet, 'p', mixed
+      ? 'Complete each sentence. Use Ø if no article is needed.'
+      : 'Choose the answer that completes each sentence.');
+    const list = add(sheet, 'ol', '');
+    const items = mixed ? (mixedOrder.length ? mixedOrder : shuffle(mixedItems.keys())) : data[group];
+    items.forEach((item, number) => {
+      const task = exercise(item, group, mixed ? 'typing' : 'quiz');
+      const line = task.prompt.replace('___', '________________');
+      const entry = add(list, 'li', line + (task.cue ? ' (' + task.cue + ')' : ''));
+      if (!mixed) {
+        const options = optionsFor(item, group);
+        const offset = (number + 1) % options.length;
+        add(entry, 'div', [...options.slice(offset), ...options.slice(0, offset)].join('    /    ')).className = 'print-options';
+      }
+    });
+  }
+  window.print();
+}
+byId('print-section').onclick = () => printWorksheet([section]);
+byId('print-all').onclick = () => printWorksheet([...Object.keys(data), mixedName]);
+for (const name of [...Object.keys(data), mixedName]) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = name;
