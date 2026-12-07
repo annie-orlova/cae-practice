@@ -5,25 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAE Grammar &amp; Phrases</title>
 <style>
-:root { font: 16px/1.5 system-ui,sans-serif; color: #222638; background: #f5f4fb; }
-main { width: min(680px, calc(100% - 2rem)); margin: 3rem auto; }
-h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); margin: 0 0 1rem; }
-nav, .actions, #choices { display: flex; flex-wrap: wrap; gap: .55rem; }
-button, input { font: inherit; border: 1px solid #c9c4db; border-radius: .65rem; padding: .6rem .9rem; min-height: 44px; box-sizing: border-box; }
-button { cursor: pointer; color: #382d61; background: #f1ecff; }
-button[aria-pressed="true"], #next, #check { background: #514183; color: white; }
+:root { font: 18px/1.5 system-ui,sans-serif; color: #242135; background: #f5f3fa; }
+body { margin: 0; }
+main { width: min(760px, calc(100% - 2rem)); margin: clamp(1.1rem, 5vw, 3.5rem) auto; }
+h1 { font-size: clamp(1.65rem, 6vw, 2.45rem); line-height: 1.15; margin: 0 0 1.15rem; }
+#sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+button, input { font: inherit; border: 1px solid #c9c1db; border-radius: .7rem; padding: .65rem .85rem; min-height: 52px; box-sizing: border-box; }
+button { cursor: pointer; color: #3b2b65; background: #f0ebfb; font-weight: 650; }
+#sections button { padding-inline: .3rem; }
+#sections .mixed-tab { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .6rem; text-align: left; padding-inline: 1rem; min-height: 60px; background: #e7dcfa; border-color: #b6a1d9; }
+.mixed-tab span { font-size: .82rem; font-weight: 500; }
+#sections button[aria-pressed="true"], #next, #check { background: #514183; color: white; }
 button:disabled, input:disabled { opacity: .68; cursor: default; }
 button.correct { background: #d9f3e5; color: #145438; }
 button.wrong { background: #fae4e6; color: #842735; }
 :focus-visible { outline: 3px solid #7963be; outline-offset: 3px; }
-.card { background: white; border: 1px solid #e3deef; border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 1rem; }
-#status, .note { color: #59566c; font-size: .9rem; }
-#prompt { font-size: clamp(1.15rem, 3vw, 1.4rem); margin: 1rem 0; }
-#feedback { min-height: 3em; margin: .9rem 0; }
-input { width: min(16rem, 100%); }
+.card { background: white; border: 1px solid #e3deef; border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); margin-top: .9rem; }
+#status, .note { color: #59566c; font-size: .88rem; }
+#prompt { font-size: clamp(1.3rem, 5vw, 1.75rem); line-height: 1.35; margin: .8rem 0 1rem; }
+#choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+#choices button { min-width: 0; overflow-wrap: anywhere; min-height: 56px; }
+#feedback { margin: .85rem 0; }
+#feedback:empty { margin: 0; }
+#typing .actions { margin-top: .45rem; }
+input { flex: 1 1 12rem; min-width: 0; width: 100%; }
+.exercise-actions { margin-top: .8rem; }
+.print-actions { margin-top: .75rem; }
+.print-actions button { background: white; font-size: .85rem; }
 [hidden] { display: none !important; }
-
-.print-actions { margin-top: 1rem; }
+@media (max-width: 480px) {
+  #sections button { font-size: .95rem; }
+  .card { padding: .95rem; }
+  #typing .actions { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  #next { width: 100%; }
+  .print-actions button { flex: 1 1 8rem; }
+}
 #print-sheet { display: none; }
 @page { margin: 15mm; }
 @media print {
@@ -41,10 +58,6 @@ input { width: min(16rem, 100%); }
 <main>
 <h1>CAE Grammar &amp; Phrases</h1>
 <nav id="sections" aria-label="Practice sections"></nav>
-<div class="actions print-actions" aria-label="Print worksheets">
-<button id="print-section">Print this section</button>
-<button id="print-all">Print all sections</button>
-</div>
 <section class="card" aria-label="Exercise">
 <div id="status" role="status"></div>
 <h2 id="prompt" tabindex="-1"></h2>
@@ -57,12 +70,16 @@ input { width: min(16rem, 100%); }
 </div>
 </form>
 <p id="feedback" aria-live="polite"></p>
-<div class="actions">
+<div class="actions exercise-actions">
 <button id="next" hidden>Next</button>
 <button id="type-round" hidden>Try typing</button>
 <button id="restart">Start again</button>
 </div>
 </section>
+<div class="actions print-actions" aria-label="Print worksheets">
+<button id="print-section">Print this section</button>
+<button id="print-all">Print all sections</button>
+</div>
 </main>
 <article id="print-sheet" aria-hidden="true"></article>
 <script>
@@ -155,7 +172,9 @@ function optionsFor(item, group) {
 }
 const byId = id => document.getElementById(id);
 const normalize = value => value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[–‑]/g, '-');
-let section = 'Grammar';
+const sectionIds = {Articles: 'articles', Grammar: 'grammar', Phrases: 'phrases', [mixedName]: 'mixed'};
+const sectionFromHash = () => Object.keys(sectionIds).find(name => '#' + sectionIds[name] === location.hash) ?? mixedName;
+let section = sectionFromHash();
 let mode;
 let round;
 let queue;
@@ -176,9 +195,9 @@ function start(newMode = 'quiz') {
   missed = [];
   mastered = 0;
   firstCorrect = 0;
-  render();
+  render(false);
 }
-function render() {
+function render(focusInput = true) {
   answered = false;
   const item = queue[index];
   byId('status').textContent = item
@@ -212,7 +231,7 @@ function render() {
       byId('choices').append(button);
     }
   }
-  if (item && mode === 'typing') byId('answer').focus();
+  if (item && mode === 'typing' && focusInput) byId('answer').focus();
   else byId('prompt').focus();
 }
 function check(value) {
@@ -303,14 +322,26 @@ for (const name of [...Object.keys(data), mixedName]) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = name;
+  button.dataset.section = name;
+  if (name === mixedName) {
+    button.className = 'mixed-tab';
+    const caption = document.createElement('span');
+    caption.textContent = 'Type the missing part';
+    button.append(caption);
+  }
   button.setAttribute('aria-pressed', String(section === name));
   button.onclick = () => {
-    section = name;
-    for (const tab of byId('sections').children) tab.setAttribute('aria-pressed', String(tab === button));
-    start();
+    if (section !== name) location.hash = sectionIds[name];
   };
   byId('sections').append(button);
 }
+window.addEventListener('hashchange', () => {
+  section = sectionFromHash();
+  for (const tab of byId('sections').children) {
+    tab.setAttribute('aria-pressed', String(tab.dataset.section === section));
+  }
+  start();
+});
 start();
 </script>
 </body>
