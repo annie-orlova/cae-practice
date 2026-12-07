@@ -156,7 +156,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); padding: 1.1rem
 .set-progress-row strong { white-space:nowrap; font-variant-numeric:tabular-nums }
 .source-sentence { display:block; margin-bottom:.45rem; color:var(--muted); font-size:.88em }
 .set-picker summary { cursor:pointer; padding:.45rem 0; font-weight:700 }
-.active-set { margin:.4rem 0; font-weight:700 }
 .set-nav a[data-status] { background:#fff; color:#27354a }
 .set-nav a[data-status="In progress"] { background:#f7e7ee; border-color:#d6aabe }
 .set-nav a[data-status="Completed"] { background:#e2f2e7; border-color:#a1c8ad }
@@ -338,7 +337,7 @@ function setView(set, section) {
     </nav>
     <h1 tabindex="-1">${sections[section]}</h1>
     <details class="set-picker">
-      <summary>Sets (${available.length})</summary>
+      <summary>Set ${available.indexOf(set)+1} · Choose set</summary>
       <nav class="practice-tabs set-nav" aria-label="Practice sets">
       ${available.map((id, i) => {
         const progress = activityProgress(id);
@@ -349,7 +348,6 @@ function setView(set, section) {
       }).join('')}
       </nav>
     </details>
-    <p class="active-set">Set ${available.indexOf(set)+1}</p>
     <form id="exercise-form" autocomplete="off">
       <ol class="exercise">${items.map(([item, before, after, cue, , source], index) => `
         <li class="question">
@@ -494,7 +492,6 @@ function shuffle(values) {
 }
 
 function installPractice(set, section) {
-  const setLabel = app.querySelector('.active-set');
   const picker = app.querySelector('.set-picker');
   picker.querySelector('.set-nav').onclick = event => {
     if (event.target.closest('a')) picker.open = false;
@@ -505,7 +502,7 @@ function installPractice(set, section) {
   const form = app.querySelector('#exercise-form');
   const panel = document.createElement('section');
   panel.setAttribute('aria-label', 'Spelling practice');
-  setLabel.after(tabs);
+  picker.after(tabs);
   const tracker = document.createElement('div');
   tracker.className = 'activity-tracker';
   tracker.setAttribute('role','status');
