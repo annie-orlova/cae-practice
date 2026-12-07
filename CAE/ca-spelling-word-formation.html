@@ -490,6 +490,37 @@ function installPractice(set, section) {
   saved.typed = saved.typed || {};
   saved.quiz = saved.quiz || {};
   saved.quizOptions = saved.quizOptions || {};
+  saved.typingMistakes ??= {};
+  const allWords = items.map((_, word) => word);
+  const typingOrder = () => saved.typingReview ?? allWords;
+  const pendingWords = () => allWords.filter(word =>
+    !items[word][4].some(answer => normalize(answer) === normalize(saved.typed[word] ?? '')));
+  const wrongWord = () => Object.hasOwn(saved.typingMistakes, index);
+  const activeOrder = () => pilotMode === 'typing' ? typingOrder() : allWords;
+
+  function move(direction) {
+    const order = activeOrder();
+    const destination = order[order.indexOf(index) + direction];
+    if (destination !== undefined) {
+      index = destination;
+    } else if (direction === 1 && pilotMode === 'typing') {
+      const remaining = pendingWords();
+      if (!remaining.length) return;
+      saved.typingReview = remaining;
+      saved.typingMistakes = {};
+      index = remaining[0];
+    } else return;
+    save();
+    draw();
+    if (pilotMode === 'typing') focusTyping();
+    else tabs.querySelector('[aria-pressed="true"]').focus();
+  }
+
+  function focusTyping() {
+    const input = panel.querySelector('#typed-word');
+    if (!input.readOnly) input.focus();
+    else if (!panel.querySelector('#next-word').disabled) panel.querySelector('#next-word').focus();
+  }
   function save() { positions[pilotMode] = index; saved.positions = positions; write(saveKey, saved); }
   function updateTracker() {
     const progress = activityProgress(set);
@@ -509,7 +540,10 @@ function installPractice(set, section) {
   function draw() {
     drawTabs();
     if (pilotMode === 'formation') return;
-    index = Math.min(Math.max(positions[pilotMode] || 0, 0), items.length - 1);
+    const order = activeOrder();
+    index = order.includes(positions[pilotMode]) ? positions[pilotMode] : order[0];
+    const isReview = pilotMode === 'typing' && saved.typingReview;
+    const position = order.indexOf(index);
     const [,before,after,cue,[answer],source] = items[index];
     const progress = saved.anagram[index] || 0;
     const prompt = pilotMode === 'quiz' && !before && !after
@@ -518,8 +552,8 @@ function installPractice(set, section) {
       <div id="spelling-work"></div><div class="spelling-feedback" role="status" id="spelling-feedback"></div>
       <div class="spelling-tools"><button type="button" class="button secondary" id="restart-word">Clear word</button></div>
       <div class="spelling-nav"><button type="button" class="button secondary" id="previous-word" aria-label="Previous word">←</button>
-      <span>${index+1} of ${items.length}</span><button type="button" class="button secondary" id="next-word" aria-label="Next word">→</button>
-      <label>Jump to <select id="jump-word">${items.map((_, i) => `<option value="${i}" ${i === index ? 'selected' : ''}>Word ${i+1}</option>`).join('')}</select></label></div></div>`;
+      <span>${isReview ? 'Review · ' : ''}${position+1} of ${order.length}</span><button type="button" class="button secondary" id="next-word" aria-label="Next word">→</button>
+      <label>Jump to <select id="jump-word">${order.map(i => `<option value="${i}" ${i === index ? 'selected' : ''}>Word ${i+1}</option>`).join('')}</select></label></div></div>`;
     const work = panel.querySelector('#spelling-work');
     if (pilotMode === 'quiz') {
       if (!saved.quizOptions[index]) {
@@ -572,36 +606,66 @@ function installPractice(set, section) {
       work.innerHTML='<form id="typing-form" autocomplete="off"><div class="type-box"><input id="typed-word" aria-label="Missing word" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="70"><span class="type-symbol" aria-hidden="true"></span></div><button class="button" type="submit">Check</button></form>';
       const field=work.querySelector('input');
       const feedback=panel.querySelector('#spelling-feedback');
-      field.value=saved.typed[index]||'';
-      let reviewing=false;
-      function check(showError) {
-        if(reviewing) return;
-        const correct=items[index][4].some(word=>normalize(word)===normalize(field.value));
-        const wrong=showError&&field.value.trim()&&!correct;
-        work.querySelector('.type-box').dataset.state=correct?'correct':wrong?'wrong':'';
-        work.querySelector('.type-symbol').textContent=correct?'✓':wrong?'×':'';
-        field.setAttribute('aria-invalid',String(Boolean(wrong)));
+      const submit = work.querySelector('button');
+      function showResult() {
+        const wrong = wrongWord();
+        const correct = items[index][4].some(word => normalize(word) === normalize(saved.typed[index] ?? ''));
+        field.value = wrong ? saved.typingMistakes[index] : saved.typed[index] ?? field.value;
+        field.readOnly = wrong || correct;
+        submit.disabled = field.readOnly;
+        work.querySelector('.type-box').dataset.state = correct ? 'correct' : wrong ? 'wrong' : '';
+        work.querySelector('.type-symbol').textContent = correct ? '✓' : wrong ? '×' : '';
+        field.setAttribute('aria-invalid', String(wrong));
         feedback.textContent = correct ? '✓ Correct' : '';
-        if(wrong){
-          reviewing=true;field.readOnly=true;
-          const answer=document.createElement('p');answer.className='correction';answer.textContent='Correct answer: '+items[index][4].join(' / ');
-          const retry=document.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='Try again';
-          retry.onclick=()=>{reviewing=false;field.readOnly=false;field.value='';saved.typed[index]='';save();check(false);updateTracker();field.focus();};
-          feedback.append(answer,retry);
+        if (wrong) {
+          feedback.textContent = 'Correct answer: ' + items[index][4].join(' / ') + '. This word will return at the end of the round.';
         }
       }
-      field.addEventListener('input',()=>{saved.typed[index]=field.value;save();check(false);updateTracker();});
-      field.addEventListener('blur',()=>check(true));
-      work.querySelector('form').addEventListener('submit',event=>{event.preventDefault();check(true);});
-      check(false);
+      work.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();
+        if (field.readOnly || !field.value.trim()) return;
+        const correct = items[index][4].some(word => normalize(word) === normalize(field.value));
+        if (correct) saved.typed[index] = field.value;
+        else {
+          saved.typingMistakes[index] = field.value;
+          delete saved.typed[index];
+        }
+        save();
+        showResult();
+        updateTracker();
+        updateNavigation();
+        focusTyping();
+      });
+      showResult();
     }
-    panel.querySelector('#previous-word').disabled=index===0;
-    panel.querySelector('#next-word').disabled=index===items.length-1;
-    panel.querySelector('#previous-word').onclick=()=>{index--;save();draw();};
-    panel.querySelector('#next-word').onclick=()=>{index++;save();draw();};
-    panel.querySelector('#jump-word').onchange = event => { index = Number(event.target.value); save(); draw(); panel.querySelector('#jump-word').focus(); };
-    panel.querySelector('#restart-word').onclick=()=>{delete saved[pilotMode === 'typing' ? 'typed' : pilotMode][index];save();draw();};
+    function updateNavigation() {
+      const next = panel.querySelector('#next-word');
+      const finalWord = position === order.length - 1;
+      const hasPending = pilotMode === 'typing' && pendingWords().length > 0;
+      next.disabled = finalWord && !hasPending;
+      next.textContent = finalWord && hasPending ? 'Review remaining →' : '→';
+      next.setAttribute('aria-label', finalWord && hasPending ? 'Review remaining' : 'Next word');
+      panel.querySelector('#restart-word').disabled = pilotMode === 'typing' && wrongWord();
+    }
+    updateNavigation();
+    panel.querySelector('#previous-word').disabled = position === 0;
+    panel.querySelector('#previous-word').onclick = () => move(-1);
+    panel.querySelector('#next-word').onclick = () => move(1);
+    panel.querySelector('#jump-word').onchange = event => {
+      index = Number(event.target.value);
+      save();
+      draw();
+      if (pilotMode === 'typing') focusTyping();
+      else panel.querySelector('#jump-word').focus();
+    };
+    panel.querySelector('#restart-word').onclick = () => {
+      delete saved[pilotMode === 'typing' ? 'typed' : pilotMode][index];
+      save();
+      draw();
+      if (pilotMode === 'typing') focusTyping();
+    };
   }
+
   document.onkeydown = event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey ||
         !['anagram', 'typing'].includes(pilotMode) ||
@@ -616,13 +680,7 @@ function installPractice(set, section) {
         if (field.selectionStart !== edge || field.selectionEnd !== edge) return;
       }
       event.preventDefault();
-      const destination = index + direction;
-      if (destination < 0 || destination >= items.length) return;
-      index = destination;
-      save();
-      draw();
-      if (pilotMode === 'typing') panel.querySelector('#typed-word').focus();
-      else tabs.querySelector('[aria-pressed="true"]').focus();
+      move(direction);
       return;
     }
 
@@ -642,7 +700,8 @@ function installPractice(set, section) {
     if (!button || pilotMode === button.dataset.mode) return;
     pilotMode = button.dataset.mode;
     draw();
-    tabs.querySelector('[aria-pressed="true"]').focus();
+    if (pilotMode === 'typing') focusTyping();
+    else tabs.querySelector('[aria-pressed="true"]').focus();
   });
   draw();
 }
