@@ -155,6 +155,13 @@ footer { border-top: 1px solid var(--line); color: var(--muted); padding: 1.1rem
 .set-progress-row { display:flex; justify-content:space-between; gap:.6rem }
 .set-progress-row strong { white-space:nowrap; font-variant-numeric:tabular-nums }
 .source-sentence { display:block; margin-bottom:.45rem; color:var(--muted); font-size:.88em }
+.set-picker summary { cursor:pointer; padding:.45rem 0; font-weight:700 }
+.active-set { margin:.4rem 0; font-weight:700 }
+.set-nav a[data-status] { background:#fff; color:#27354a }
+.set-nav a[data-status="In progress"] { background:#f7e7ee; border-color:#d6aabe }
+.set-nav a[data-status="Completed"] { background:#e2f2e7; border-color:#a1c8ad }
+.set-nav a[aria-current="page"] { outline:2px solid #75618f; outline-offset:2px }
+.set-status { font-size:.8rem }
 </style>
 </head>
 <body>
@@ -292,10 +299,21 @@ function activityProgress(set) {
     answers.some(answer => normalize(answer) === normalize(value ?? ''));
   return {
     anagram: items.filter((item, index) => saved.anagram?.[index] === item[4][0].length).length,
-    typing: items.filter((item, index) => matches(item[4], saved.typed?.[index])).length,
+    typing: items.filter((item, index) => !saved.typingDue?.[index] && matches(item[4], saved.typed?.[index])).length,
     quiz: items.filter((item, index) => saved.quiz?.[index] === item[4][0]).length,
     formation: items.filter((item, index) => matches(item[4], checked?.[index])).length
   };
+}
+
+function setStatus(set, section, progress) {
+  const saved = read(keyFor(set + '-spelling-pilot'), {});
+  const record = recordFor(set);
+  if (activityModes(section).every(([mode]) => progress[mode] === exercises[set].length)) return 'Completed';
+  return Object.values(progress).some(Boolean) ||
+    Object.keys(saved.quiz ?? {}).length || Object.keys(saved.typingMistakes ?? {}).length ||
+    Object.keys(saved.typingDue ?? {}).length || Object.values(saved.anagram ?? {}).some(Boolean) ||
+    (section === 'formation' && (record.last || record.draft?.some(value => value.trim())))
+    ? 'In progress' : 'Not started';
 }
 
 function progressMarkup(set, section, progress = activityProgress(set)) {
@@ -319,11 +337,19 @@ function setView(set, section) {
         `<a href="#${sectionSets(key)[0]}" ${section === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
     </nav>
     <h1 tabindex="-1">${sections[section]}</h1>
-    <nav class="practice-tabs set-nav" aria-label="Practice sets">
-      ${Array.from({length:Math.max(3, available.length)}, (_, i) =>
-        available[i] ? `<a href="#${available[i]}" ${set === available[i] ? 'aria-current="page"' : ''}><strong>Set ${i+1}</strong><span class="set-progress" data-set-progress="${available[i]}">${progressMarkup(available[i], section)}</span></a>`
-          : `<button type="button" disabled>Set ${i+1}</button>`).join('')}
-    </nav>
+    <details class="set-picker">
+      <summary>Sets (${available.length})</summary>
+      <nav class="practice-tabs set-nav" aria-label="Practice sets">
+      ${available.map((id, i) => {
+        const progress = activityProgress(id);
+        const status = setStatus(id, section, progress);
+        return `<a href="#${id}" data-status="${status}" ${set === id ? 'aria-current="page"' : ''}>
+          <strong>Set ${i+1}</strong><span class="set-status">${status}</span>
+          <span class="set-progress" data-set-progress="${id}">${progressMarkup(id, section, progress)}</span></a>`;
+      }).join('')}
+      </nav>
+    </details>
+    <p class="active-set">Set ${available.indexOf(set)+1}</p>
     <form id="exercise-form" autocomplete="off">
       <ol class="exercise">${items.map(([item, before, after, cue, , source], index) => `
         <li class="question">
@@ -468,14 +494,18 @@ function shuffle(values) {
 }
 
 function installPractice(set, section) {
-  const setNav = app.querySelector('.set-nav');
+  const setLabel = app.querySelector('.active-set');
+  const picker = app.querySelector('.set-picker');
+  picker.querySelector('.set-nav').onclick = event => {
+    if (event.target.closest('a')) picker.open = false;
+  };
   const tabs = document.createElement('nav');
   tabs.className = 'practice-tabs';
   tabs.setAttribute('aria-label', 'Practice activity');
   const form = app.querySelector('#exercise-form');
   const panel = document.createElement('section');
   panel.setAttribute('aria-label', 'Spelling practice');
-  setNav.after(tabs);
+  setLabel.after(tabs);
   const tracker = document.createElement('div');
   tracker.className = 'activity-tracker';
   tracker.setAttribute('role','status');
@@ -492,13 +522,30 @@ function installPractice(set, section) {
   saved.quizOptions = saved.quizOptions || {};
   saved.typingMistakes ??= {};
   const allWords = items.map((_, word) => word);
-  const typingOrder = () => saved.typingReview ?? allWords;
-  const pendingWords = () => allWords.filter(word =>
-    !items[word][4].some(answer => normalize(answer) === normalize(saved.typed[word] ?? '')));
+  saved.typingDue ??= {};
+  saved.orders ??= {};
+  const usedOrders = new Set();
+  for (const [mode] of activityModes(section)) {
+    if (mode === 'formation') continue;
+    const existing = saved.orders[mode] ?? [];
+    const preserved = [...new Set(existing.filter(word => allWords.includes(word)))];
+    let order = preserved.concat(shuffle(allWords.filter(word => !preserved.includes(word))));
+    if (!preserved.length && order.length > 1 && order.every((word, i) => word === i)) order.push(order.shift());
+    for (let attempts = 0; order.length > 1 && usedOrders.has(order.join(',')) && attempts < order.length; attempts++) {
+      order.push(order.shift());
+    }
+    saved.orders[mode] = order;
+    usedOrders.add(order.join(','));
+  }
+  write(saveKey, saved);
+  const typingOrder = () => saved.typingReview ?? saved.orders.typing;
+  const pendingWords = () => saved.orders.typing.filter(word =>
+    saved.typingDue[word] || !items[word][4].some(answer => normalize(answer) === normalize(saved.typed[word] ?? '')));
   const wrongWord = () => Object.hasOwn(saved.typingMistakes, index);
-  const activeOrder = () => pilotMode === 'typing' ? typingOrder() : allWords;
+  const activeOrder = () => pilotMode === 'typing' ? typingOrder() : saved.orders[pilotMode];
 
   function move(direction) {
+    if (pilotMode === 'typing' && wrongWord()) return;
     const order = activeOrder();
     const destination = order[order.indexOf(index) + direction];
     if (destination !== undefined) {
@@ -527,6 +574,9 @@ function installPractice(set, section) {
     tracker.textContent = `Completed ${progress[pilotMode]} / ${items.length}`;
     const card = app.querySelector('[data-set-progress="' + set + '"]');
     card.innerHTML = progressMarkup(set, section, progress);
+    const status = setStatus(set, section, progress);
+    card.closest('a').dataset.status = status;
+    card.previousElementSibling.textContent = status;
   }
   form.addEventListener('submit',updateTracker);
   form.addEventListener('input',updateTracker);
@@ -553,7 +603,7 @@ function installPractice(set, section) {
       <div class="spelling-tools"><button type="button" class="button secondary" id="restart-word">Clear word</button></div>
       <div class="spelling-nav"><button type="button" class="button secondary" id="previous-word" aria-label="Previous word">←</button>
       <span>${isReview ? 'Review · ' : ''}${position+1} of ${order.length}</span><button type="button" class="button secondary" id="next-word" aria-label="Next word">→</button>
-      <label>Jump to <select id="jump-word">${order.map(i => `<option value="${i}" ${i === index ? 'selected' : ''}>Word ${i+1}</option>`).join('')}</select></label></div></div>`;
+      <label>Jump to <select id="jump-word">${order.map(i => `<option value="${i}" ${i === index ? 'selected' : ''}>Word ${order.indexOf(i)+1}</option>`).join('')}</select></label></div></div>`;
     const work = panel.querySelector('#spelling-work');
     if (pilotMode === 'quiz') {
       if (!saved.quizOptions[index]) {
@@ -610,23 +660,27 @@ function installPractice(set, section) {
       function showResult() {
         const wrong = wrongWord();
         const correct = items[index][4].some(word => normalize(word) === normalize(saved.typed[index] ?? ''));
-        field.value = wrong ? saved.typingMistakes[index] : saved.typed[index] ?? field.value;
-        field.readOnly = wrong || correct;
+        field.value = wrong ? '' : saved.typed[index] ?? field.value;
+        field.readOnly = correct;
         submit.disabled = field.readOnly;
         work.querySelector('.type-box').dataset.state = correct ? 'correct' : wrong ? 'wrong' : '';
         work.querySelector('.type-symbol').textContent = correct ? '✓' : wrong ? '×' : '';
         field.setAttribute('aria-invalid', String(wrong));
-        feedback.textContent = correct ? '✓ Correct' : '';
+        feedback.textContent = correct ? (saved.typingDue[index] ? '✓ Retyped. This word will return in review.' : '✓ Correct') : '';
         if (wrong) {
-          feedback.textContent = 'Correct answer: ' + items[index][4].join(' / ') + '. This word will return at the end of the round.';
+          feedback.textContent = 'Correct answer: ' + items[index][4].join(' / ') + '. Retype it now. It will return at the end of the round.';
         }
       }
       work.querySelector('form').addEventListener('submit', event => {
         event.preventDefault();
         if (field.readOnly || !field.value.trim()) return;
         const correct = items[index][4].some(word => normalize(word) === normalize(field.value));
-        if (correct) saved.typed[index] = field.value;
-        else {
+        if (correct) {
+          if (isReview && !wrongWord()) delete saved.typingDue[index];
+          delete saved.typingMistakes[index];
+          saved.typed[index] = field.value;
+        } else {
+          saved.typingDue[index] = true;
           saved.typingMistakes[index] = field.value;
           delete saved.typed[index];
         }
@@ -642,13 +696,15 @@ function installPractice(set, section) {
       const next = panel.querySelector('#next-word');
       const finalWord = position === order.length - 1;
       const hasPending = pilotMode === 'typing' && pendingWords().length > 0;
-      next.disabled = finalWord && !hasPending;
+      const mustRetype = pilotMode === 'typing' && wrongWord();
+      next.disabled = mustRetype || (finalWord && !hasPending);
+      panel.querySelector('#previous-word').disabled = mustRetype || position === 0;
+      panel.querySelector('#jump-word').disabled = mustRetype;
       next.textContent = finalWord && hasPending ? 'Review remaining →' : '→';
       next.setAttribute('aria-label', finalWord && hasPending ? 'Review remaining' : 'Next word');
       panel.querySelector('#restart-word').disabled = pilotMode === 'typing' && wrongWord();
     }
     updateNavigation();
-    panel.querySelector('#previous-word').disabled = position === 0;
     panel.querySelector('#previous-word').onclick = () => move(-1);
     panel.querySelector('#next-word').onclick = () => move(1);
     panel.querySelector('#jump-word').onchange = event => {
