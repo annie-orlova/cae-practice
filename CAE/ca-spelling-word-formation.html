@@ -554,6 +554,7 @@ function installPractice(set, section) {
       const remaining = pendingWords();
       if (!remaining.length) return;
       saved.typingReview = remaining;
+      for (const word of remaining) delete saved.typed[word];
       saved.typingMistakes = {};
       index = remaining[0];
     } else return;
@@ -676,7 +677,8 @@ function installPractice(set, section) {
         if (field.readOnly || !field.value.trim()) return;
         const correct = items[index][4].some(word => normalize(word) === normalize(field.value));
         if (correct) {
-          if (isReview && !wrongWord()) delete saved.typingDue[index];
+          if (wrongWord()) saved.typingDue[index] = true;
+          else if (isReview) delete saved.typingDue[index];
           delete saved.typingMistakes[index];
           saved.typed[index] = field.value;
         } else {
