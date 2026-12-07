@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAE Grammar &amp; Phrases</title>
+<style>
+:root { font: 16px/1.5 system-ui,sans-serif; color: #222638; background: #f5f4fb; }
+main { width: min(680px, calc(100% - 2rem)); margin: 3rem auto; }
+h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); margin: 0 0 1rem; }
+nav, .actions, #choices { display: flex; flex-wrap: wrap; gap: .55rem; }
+button, input { font: inherit; border: 1px solid #c9c4db; border-radius: .65rem; padding: .6rem .9rem; min-height: 44px; box-sizing: border-box; }
+button { cursor: pointer; color: #382d61; background: #f1ecff; }
+button[aria-pressed="true"], #next, #check { background: #514183; color: white; }
+button:disabled, input:disabled { opacity: .68; cursor: default; }
+button.correct { background: #d9f3e5; color: #145438; }
+button.wrong { background: #fae4e6; color: #842735; }
+:focus-visible { outline: 3px solid #7963be; outline-offset: 3px; }
+.card { background: white; border: 1px solid #e3deef; border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 1rem; }
+#status, .note { color: #59566c; font-size: .9rem; }
+#prompt { font-size: clamp(1.15rem, 3vw, 1.4rem); margin: 1rem 0; }
+#feedback { min-height: 3em; margin: .9rem 0; }
+input { width: min(16rem, 100%); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1>CAE Grammar &amp; Phrases</h1>
+<nav id="sections" aria-label="Practice sections"></nav>
+<section class="card" aria-label="Exercise">
+<div id="status" role="status"></div>
+<h2 id="prompt" tabindex="-1"></h2>
+<div id="choices"></div>
+<form id="typing" hidden>
+<label for="answer" class="note">Type the missing words</label>
+<div class="actions">
+<input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="check">Check</button>
+</div>
+</form>
+<p id="feedback" aria-live="polite"></p>
+<div class="actions">
+<button id="next" hidden>Next</button>
+<button id="type-round" hidden>Try typing</button>
+<button id="restart">Start again</button>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+const data = {
+  Articles: [
+    ['Libraries play quite ___ important role in local communities.', 'an', 'a', 'the', 'Ø', 'quite an + adjective + singular noun'],
+    ['This report provides ___ overview of the induction programme.', 'an', 'a', 'Ø', 'Use an before the vowel sound in overview.'],
+    ['The scheme provides ___ free access to digital resources.', 'Ø', 'a', 'an', 'Free access is uncountable here.'],
+    ['The organisers hired a hall. Unfortunately, ___ hall was too small.', 'the', 'a', 'Ø', 'The second mention refers back to a specific hall.'],
+    ['The exchange gave us a chance to see the issue from ___ different perspective.', 'a', 'an', 'Ø', 'Perspective is singular and countable in this expression.'],
+    ['The survey included questions with ___ focus on work–life balance.', 'a', 'an', 'Ø', 'Use a focus on to introduce the emphasis.'],
+    ['The proposal would require ___ further discussion before any decision could be made.', 'Ø', 'an', 'Discussion is used as an uncountable activity here.'],
+    ['The layout ensured ___ even distribution of visitors across the stalls.', 'an', 'a', 'Use an before the vowel sound in even.'],
+    ['Schools must prepare pupils for life in ___ digital world we now inhabit.', 'the', 'an', 'Ø', 'The following clause identifies the world in question.']
+  ],
+  Grammar: [
+    ['It might ___ worth booking a larger venue.', 'be', 'to be', 'Ø', 'might + be'],
+    ['It might be worth ___ participants about the proposed dates.', 'consulting', 'to consult', 'consult', 'be worth + -ing'],
+    ['Given the substantial cost, it ___ comparing both venues.', 'might be worth', 'might worth', 'might be worthy', 'might + be worth + -ing'],
+    ['It might be worth ___ whether demand justifies a second session.', 'ascertaining', 'to ascertain', 'ascertain', 'be worth + -ing'],
+    ['It’s high time we ___ the timetable.', 'revised', 'revise', 'will revise', 'It’s high time + subject + past simple'],
+    ['It’s high time the council ___ strategic action on library closures.', 'took', 'takes', 'will take', 'Use the past form after the subject to say action is overdue.'],
+    ['It’s high time this issue ___ addressed.', 'was', 'is', 'will be', 'Use a past form in the passive, too.'],
+    ['It’s high time employers ___ the impact of relentless deadlines.', 'recognised', 'recognise', 'will recognise', 'It’s high time + subject + past simple'],
+    ['I’d better ___ the figures before submitting the report.', 'check', 'to check', 'checked', 'had better + bare infinitive'],
+    ['I’d better ___ until the dates are confirmed.', 'not book', 'not to book', 'don’t book', 'had better not + bare infinitive'],
+    ['I’d better ___ the cause of the disagreement first.', 'ascertain', 'to ascertain', 'ascertained', 'had better + bare infinitive'],
+    ['I’d better ___ a venue until we know how many people are coming.', 'not recommend', 'not recommending', 'not to recommend', 'had better not + bare infinitive'],
+    ['The programmes are ___ around practical projects.', 'built', 'build', 'building', 'Passive form: are + past participle.'],
+    ['The proposed dates ___ with our exam period.', 'clash', 'clashes', 'The subject dates is plural.'],
+    ['Their approach ___ to suit our students.', 'seems', 'seem', 'The subject approach is singular.'],
+    ['The college runs practical workshops, ___ makes it a suitable partner.', 'which', 'what', 'that', 'Which can refer back to the whole preceding idea.'],
+    ['The fair was well attended. ___, the venue was too small.', 'However', 'Although', 'Whereas', 'However can link contrasting independent sentences.'],
+    ['Most participants ___ the fair last Friday.', 'enjoyed', 'have enjoyed', 'Use past simple with a finished time such as last Friday.'],
+    ['The first venue was inconvenient. The alternative ___ still.', 'is worse', 'worse is', 'Use subject + is + comparative.'],
+    ['The venue was crowded. ___, some visitors were turned away.', 'What’s worse', 'Worse is', 'Is worse', 'What’s worse introduces a more serious problem.'],
+    ['The facilities were excellent, ___ the timetable left little room for discussion.', 'whereas', 'because', 'therefore', 'Whereas contrasts two clauses.'],
+    ['The programme is designed to improve language skills and ___ cultural awareness.', 'raise', 'raising', 'raised', 'Use parallel forms after and: improve and raise.']
+  ],
+  Phrases: [
+    ['With digital archives, readers have a wealth of information ___.', 'at their fingertips', 'on their fingertips', 'in their fingertips', 'Fixed phrase: at someone’s fingertips.', 'With digital archives, readers have a wealth of information at their ___.', 'fingertips'],
+    ['Our students would benefit ___ attending the exchange.', 'from', 'of', 'with', 'benefit from + noun or -ing', 'The local community would benefit ___ longer opening hours.', 'from'],
+    ['Libraries provide readers ___ reliable information.', 'with', 'of', 'from', 'provide someone with something', 'The course provides participants ___ practical experience.', 'with'],
+    ['This report provides ___ of the event.', 'an overview', 'with an overview', 'for an overview', 'provide something works without a preposition.', 'The report provides a brief ___ of the induction programme.', 'overview'],
+    ['Students must adapt ___ new ways of working.', 'to', 'with', 'on', 'adapt to + noun or -ing', 'New staff often need time to adapt ___ a different schedule.', 'to'],
+    ['The college plans to ___ a more practical approach.', 'adopt', 'adapt to', 'adapt with', 'Adopt an approach means start using it.', 'The college plans to ___ a more practical approach.', 'adopt'],
+    ['Both colleges found common ___ in their commitment to access.', 'ground', 'grounds', 'bases', 'Fixed phrase: find common ground.', 'Despite their disagreement, the teams found common ___.', 'ground'],
+    ['Remote working can be a ___ sword.', 'double-edged', 'double-ended', 'two-ended', 'A double-edged sword has advantages and disadvantages.', 'Flexible hours can be a ___ sword.', 'double-edged'],
+    ['The college offers a ___ of courses in the arts.', 'wide range', 'great deal', 'A wide range of goes with plural countable nouns.', 'The library offers a wide ___ of free workshops.', 'range'],
+    ['A great ___ of research has been conducted into reading habits.', 'deal', 'number', 'A great deal of goes with uncountable nouns.', 'A great ___ of effort went into organising the exchange.', 'deal'],
+    ['Visitors could ___ from one stall to another at their own pace.', 'move', 'ramble', 'Move is a neutral choice for a formal report.', 'Participants could ___ from one table to another at their own pace.', 'move'],
+    ['The workshops helped students develop a greater awareness ___ cultural traditions.', 'of', 'for', 'with', 'awareness of something', 'The exchange fostered a greater awareness ___ local traditions.', 'of']
+  ]
+};
+const byId = id => document.getElementById(id);
+const normalize = value => value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[–‑]/g, '-');
+let section = 'Grammar';
+let mode;
+let round;
+let queue;
+let index;
+let missed;
+let mastered;
+let firstCorrect;
+let answered;
+function start(newMode = 'quiz') {
+  mode = newMode;
+  queue = data[section];
+  round = 1;
+  index = 0;
+  missed = [];
+  mastered = 0;
+  firstCorrect = 0;
+  render();
+}
+function render() {
+  answered = false;
+  const item = queue[index];
+  byId('status').textContent = item
+    ? `${round === 1 ? (mode === 'quiz' ? 'Quiz' : 'Typing') : 'Retry mistakes'} · ${index + 1}/${queue.length} · ${mastered}/${data[section].length} mastered`
+    : `Complete · ${firstCorrect}/${data[section].length} correct in round one`;
+  byId('prompt').textContent = item ? (mode === 'quiz' ? item[0] : item.at(-2)) : 'All items mastered';
+  byId('choices').replaceChildren();
+  byId('typing').hidden = !item || mode !== 'typing';
+  byId('answer').value = '';
+  byId('answer').disabled = false;
+  byId('check').disabled = false;
+  byId('feedback').textContent = '';
+  byId('next').hidden = true;
+  byId('type-round').hidden = !!item || section !== 'Phrases' || mode !== 'quiz';
+  byId('restart').textContent = mode === 'typing' ? 'Back to quiz' : 'Start again';
+  if (item && mode === 'quiz') {
+    const options = item.slice(1, section === 'Phrases' ? -3 : -1);
+    const shift = (data[section].indexOf(item) + round) % options.length;
+    for (const option of [...options.slice(shift), ...options.slice(0, shift)]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = option;
+      button.onclick = () => check(option);
+      byId('choices').append(button);
+    }
+  }
+  if (item && mode === 'typing') byId('answer').focus();
+  else byId('prompt').focus();
+}
+function check(value) {
+  if (answered || !normalize(value)) return;
+  answered = true;
+  const item = queue[index];
+  const typing = mode === 'typing';
+  const expected = typing ? item.at(-1) : item[1];
+  const sentence = (typing ? item.at(-2) : item[0]).replace('___', expected === 'Ø' ? '' : expected).replace(/ +/g, ' ');
+  const correct = normalize(value) === normalize(expected);
+  if (correct) {
+    mastered++;
+    if (round === 1) firstCorrect++;
+  } else {
+    missed.push(item);
+  }
+  for (const button of byId('choices').children) {
+    button.disabled = true;
+    if (button.textContent === expected) button.classList.add('correct');
+    else if (button.textContent === value) button.classList.add('wrong');
+  }
+  byId('answer').disabled = true;
+  byId('check').disabled = true;
+  byId('feedback').textContent = correct ? `Correct. ${sentence}` : `${sentence} — ${item.at(typing || section === 'Phrases' ? -3 : -1)}`;
+  byId('next').textContent = index + 1 < queue.length ? 'Next' : missed.length ? 'Retry mistakes' : 'Finish';
+  byId('next').hidden = false;
+  byId('next').focus();
+}
+byId('next').onclick = () => {
+  index++;
+  if (index === queue.length && missed.length) {
+    queue = missed;
+    missed = [];
+    index = 0;
+    round++;
+  }
+  render();
+};
+byId('typing').onsubmit = event => {
+  event.preventDefault();
+  check(byId('answer').value);
+};
+byId('type-round').onclick = () => start('typing');
+byId('restart').onclick = () => start();
+for (const name of Object.keys(data)) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.setAttribute('aria-pressed', String(section === name));
+  button.onclick = () => {
+    section = name;
+    for (const tab of byId('sections').children) tab.setAttribute('aria-pressed', String(tab === button));
+    start();
+  };
+  byId('sections').append(button);
+}
+start();
+</script>
+</body>
+</html>
