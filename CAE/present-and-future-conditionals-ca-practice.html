@@ -116,6 +116,27 @@ button[aria-pressed=true]:hover,button.primary:hover{
 .meaning-question legend strong{color:var(--ink);background:var(--tint);border-radius:3px}
 .choices label.correct,.choices label.correct:hover{background:#e4f4e9;border-color:#1c584a}
 .choices label.incorrect,.choices label.incorrect:hover{background:#fcebea;border-color:#851b3e}
+
+nav[aria-label="Sets"] button[data-completion="empty"]{background:#fff;border-color:#e4e6e8}
+nav[aria-label="Sets"] button[data-completion="partial"]{background:#f9edf3;border-color:#e4cddd}
+nav[aria-label="Sets"] button[data-completion="complete"]{background:#edf5ee;border-color:#c3dac8}
+nav[aria-label="Sets"] button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+.single-kwt{text-align:center}
+.single-kwt article{border:0}
+.single-kwt .kwt-original,.single-kwt .kwt-rewrite{display:block}
+.single-kwt .kwt-original{font-size:clamp(17px,3vw,23px)}
+.single-kwt .kwt-rewrite{font-size:clamp(21px,4vw,32px);line-height:1.35;margin:14px 0 20px}
+.single-kwt strong{display:inline-block;background:var(--tint);border-radius:6px;padding:3px 9px;margin-top:8px}
+.single-kwt article input[type=text]{max-width:680px;min-height:64px;font-size:clamp(18px,3vw,24px)}
+.single-kwt .actions{justify-content:center}
+.single-kwt .kwt-navigation{margin-top:12px}
+#topic-picker{border:1px solid var(--line);border-radius:8px;margin:12px 0 18px}
+#topic-picker summary{padding:9px 12px;color:var(--ink);font-size:.92em}
+#topic-picker > p,#topic-picker > nav{margin-left:12px;margin-right:12px}
+#topic-picker #topics{border-bottom:0;padding-bottom:0;margin-bottom:12px}
+.kwt-compact-instructions{margin:12px 0;color:#565e64}
+.kwt-compact-instructions h2{font-size:.875rem;margin:0 0 3px}
+.kwt-compact-instructions p{font-size:.8125rem;margin:0}
 </style>
 
 <main>
@@ -126,6 +147,8 @@ button[aria-pressed=true]:hover,button.primary:hover{
 <button type="button" id="sign-out" hidden>Continue as guest</button>
 <p id="profile-status" role="status"></p>
 </form>
+<details id="topic-picker">
+<summary>Change topic · <span id="current-topic">First &amp; Second Conditionals</span></summary>
 <p class="note">Progress counts submitted answers. Scores show how many were correct.</p>
 <nav id="topics" aria-label="Conditional topics">
 <button type="button" aria-controls="present-page" aria-pressed="true" data-page="present" aria-label="First &amp; Second Conditionals" aria-describedby="present-progress-badge">First &amp; Second Conditionals<small id="present-progress-badge" class="progress-badge"></small></button>
@@ -134,18 +157,26 @@ button[aria-pressed=true]:hover,button.primary:hover{
 <button type="button" aria-controls="mixed-wish-page" aria-pressed="false" data-page="mixed-wish" aria-label="Wish &amp; If Only · Mixed Time" aria-describedby="mixed-wish-progress-badge">Wish &amp; If Only · Mixed Time<small id="mixed-wish-progress-badge" class="progress-badge"></small></button>
 <button type="button" aria-controls="review-page" aria-pressed="false" data-page="review" aria-label="Mixed Review" aria-describedby="review-progress-badge">Mixed Review<small id="review-progress-badge" class="progress-badge"></small></button>
 </nav>
+</details>
 <div id="present-page">
 <h1>Present and Future Conditionals CA Practice</h1>
 <p id="progress" class="topic-progress" role="status"></p>
 <nav id="sets" aria-label="Sets"></nav>
 <nav id="parts" aria-label="Parts"></nav>
 <section id="sheet">
+<header id="instructions">
 <h2 id="title" tabindex="-1"></h2>
 <p id="directions"></p>
+</header>
 <form id="exercise">
 <div id="items"></div>
 <p id="result" role="status"></p>
 <div class="actions"><button class="primary">Check answers</button><button type="button" id="clear">Clear this part</button></div>
+<div id="kwt-nav" class="actions kwt-navigation" hidden>
+<button type="button" id="kwt-prev" aria-keyshortcuts="ArrowLeft">← Previous</button>
+<span id="kwt-position"></span>
+<button type="button" id="kwt-next" aria-keyshortcuts="ArrowRight">Next / Skip →</button>
+</div>
 </form>
 </section>
 </div>
@@ -183,12 +214,19 @@ button[aria-pressed=true]:hover,button.primary:hover{
 <nav id="third-sets" aria-label="Sets"></nav>
 <nav id="third-parts" aria-label="Parts"></nav>
 <section id="third-sheet">
+<header id="third-instructions">
 <h2 id="third-title" tabindex="-1"></h2>
 <p id="third-directions"></p>
+</header>
 <form id="third-exercise">
 <div id="third-items"></div>
 <p id="third-result" role="status"></p>
 <div class="actions"><button class="primary">Check answers</button><button type="button" id="third-clear">Clear this part</button></div>
+<div id="third-kwt-nav" class="actions kwt-navigation" hidden>
+<button type="button" id="third-kwt-prev" aria-keyshortcuts="ArrowLeft">← Previous</button>
+<span id="third-kwt-position"></span>
+<button type="button" id="third-kwt-next" aria-keyshortcuts="ArrowRight">Next / Skip →</button>
+</div>
 </form>
 </section>
 </div>
@@ -239,12 +277,19 @@ button[aria-pressed=true]:hover,button.primary:hover{
 <nav id="wish-sets" aria-label="Sets"></nav>
 <nav id="wish-parts" aria-label="Parts"></nav>
 <section id="wish-sheet">
+<header id="wish-instructions">
 <h2 id="wish-title" tabindex="-1"></h2>
 <p id="wish-directions"></p>
+</header>
 <form id="wish-exercise">
 <div id="wish-items"></div>
 <p id="wish-result" role="status"></p>
 <div class="actions"><button class="primary">Check answers</button><button type="button" id="wish-clear">Clear this part</button></div>
+<div id="wish-kwt-nav" class="actions kwt-navigation" hidden>
+<button type="button" id="wish-kwt-prev" aria-keyshortcuts="ArrowLeft">← Previous</button>
+<span id="wish-kwt-position"></span>
+<button type="button" id="wish-kwt-next" aria-keyshortcuts="ArrowRight">Next / Skip →</button>
+</div>
 </form>
 </section>
 </div>
@@ -271,12 +316,19 @@ button[aria-pressed=true]:hover,button.primary:hover{
 <nav id="mixed-wish-sets" aria-label="Sets"></nav>
 <nav id="mixed-wish-parts" aria-label="Parts"></nav>
 <section id="mixed-wish-sheet">
+<header id="mixed-wish-instructions">
 <h2 id="mixed-wish-title" tabindex="-1"></h2>
 <p id="mixed-wish-directions"></p>
+</header>
 <form id="mixed-wish-exercise">
 <div id="mixed-wish-items"></div>
 <p id="mixed-wish-result" role="status"></p>
 <div class="actions"><button class="primary">Check answers</button><button type="button" id="mixed-wish-clear">Clear this part</button></div>
+<div id="mixed-wish-kwt-nav" class="actions kwt-navigation" hidden>
+<button type="button" id="mixed-wish-kwt-prev" aria-keyshortcuts="ArrowLeft">← Previous</button>
+<span id="mixed-wish-kwt-position"></span>
+<button type="button" id="mixed-wish-kwt-next" aria-keyshortcuts="ArrowRight">Next / Skip →</button>
+</div>
 </form>
 </section>
 </div>
@@ -286,12 +338,19 @@ button[aria-pressed=true]:hover,button.primary:hover{
 <nav id="review-sets" aria-label="Sets"></nav>
 <nav id="review-parts" aria-label="Parts"></nav>
 <section id="review-sheet">
+<header id="review-instructions">
 <h2 id="review-title" tabindex="-1"></h2>
 <p id="review-directions"></p>
+</header>
 <form id="review-exercise">
 <div id="review-items"></div>
 <p id="review-result" role="status"></p>
 <div class="actions"><button class="primary">Check answers</button><button type="button" id="review-clear">Clear this part</button></div>
+<div id="review-kwt-nav" class="actions kwt-navigation" hidden>
+<button type="button" id="review-kwt-prev" aria-keyshortcuts="ArrowLeft">← Previous</button>
+<span id="review-kwt-position"></span>
+<button type="button" id="review-kwt-next" aria-keyshortcuts="ArrowRight">Next / Skip →</button>
+</div>
 </form>
 </section>
 </div>
@@ -432,14 +491,27 @@ function checkedAnswers(work) {
   if (!work) return [];
   return work.completed ?? (work.checked ? Object.keys(work.answers).filter(index => answeredValue(work.answers[index])) : []);
 }
-function showPracticeProgress(topic, output, state, questionSets) {
+function showPracticeProgress(topic, output, state, questionSets, partOrder = practicePartOrder) {
   const count = (set, part) => checkedAnswers(state.work[`${set}:${part}`]).length;
-  const setCount = set => practicePartOrder.reduce((sum,part) => sum + count(set,part),0);
+  const setCount = set => partOrder.reduce((sum,part) => sum + count(set,part),0);
   const completed = questionSets.reduce((sum,_,set) => sum + setCount(set),0);
-  const total = questionSets.reduce((sum,items) => sum + items.length * practicePartOrder.length,0);
+  const total = questionSets.reduce((sum,items) => sum + items.length * partOrder.length,0);
   const setTotal = questionSets[state.set].length;
+  const setButtons = output.nextElementSibling.querySelectorAll("button");
+  setButtons.forEach((button,set) => {
+    const current = setCount(set);
+    const maximum = questionSets[set].length * partOrder.length;
+    button.dataset.completion = current === maximum ? "complete" : current ? "partial" : "empty";
+    let badge = button.querySelector("small");
+    if (!badge) {
+      badge = document.createElement("small");
+      badge.className = "progress-badge";
+      button.append(badge);
+    }
+    badge.textContent = `${current}/${maximum}${current === maximum ? " ✓" : ""}`;
+  });
   document.getElementById(`${topic}-progress-badge`).textContent = `${completed}/${total} checked${completed === total ? " ✓" : ""}`;
-  output.textContent = `Page ${completed}/${total} · Set ${setCount(state.set)}/${setTotal * 4} · This part ${count(state.set,state.part)}/${setTotal} checked`;
+  output.textContent = `Page ${completed}/${total} · Set ${setCount(state.set)}/${setTotal * partOrder.length} · This part ${count(state.set,state.part)}/${setTotal} checked`;
 }
 
 const presentPractice = (() => {
@@ -501,150 +573,15 @@ const questionSets = sets.map((set, setIndex) => set.map((data, type) => {
   const rotate = list => list.slice(3-order).concat(list.slice(0,3-order));
   return {sentence:sentence.replace(/\.([?])$/,"$1"), blank:blank.replace(/\.([?])$/,"$1"), forms:rotate(forms), meanings:rotate(meanings), correct:order, original:original.replace(/\.([?])$/,"$1"), key, rewrite:rewrite.replace(/\.([?])$/,"$1"), answers};
 }));
-const meaningSets = makeMeaningSets(questionSets,meaningItems.present);
-const $ = id => document.getElementById(id);
-const prefix = "present-continuous-cae-v1:";
-let guestState = emptyState();
-let state = activeProfile ? readStorage(prefix+"profile:"+activeProfile,emptyState()) : guestState;
-function save() {
-  if (activeProfile) writeStorage(prefix+"profile:"+activeProfile,state);
-  showProfileStatus();
-  refreshProgress();
-}
-function refreshProgress() {
-  showPracticeProgress("present",$("progress"),state,questionSets);
-}
-function switchProfile(previousProfile) {
-  state = activeProfile
-    ? readStorage(prefix+"profile:"+activeProfile,previousProfile ? emptyState() : structuredClone(guestState))
-    : guestState;
-  save();
-  render();
-}
-const partNames = ["Choose the function","Choose the correct form","Key word transformations","Match the Meaning"];
-const directions = ["Choose the meaning of the if-clause in each sentence.","Choose the form that completes each sentence.","Complete the second sentence so it has the same meaning. Write 3 to 6 words, including the given word unchanged. Contractions count as two words."];
-const normalize = value => value.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?,]+$/,"").replace(/\s+/g," ");
-const wordCount = value => normalize(value).split(" ").reduce((count, word) => count + (/n't$|'(?:m|re|ve|ll|d|s)$/.test(word) ? 2 : 1),0);
-
-function tabBar(id,labels,current,select) {
-  $(id).replaceChildren(...labels.map((label,index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.setAttribute("aria-pressed", index === current);
-    button.onclick = () => { select(index); save(); render(); $("title").focus(); };
-    return button;
-  }));
-}
-function render() {
-  const {set,part} = state;
-  const work = state.work[`${set}:${part}`] ??= {answers:{},checked:false};
-  tabBar("sets",sets.map((_,index)=>`Set ${index+1}`),set,index=>{state.set=index;});
-  tabBar("parts",practicePartOrder.map(id=>partNames[id]),practicePartOrder.indexOf(part),index=>{state.part=practicePartOrder[index];});
-  $("title").textContent = `Set ${set+1} · ${partNames[part]}`;
-  $("directions").textContent = part === 3 ? meaningInstruction : directions[part];
-  $("items").replaceChildren();
-  const rows = (part === 3 ? meaningSets[set] : questionSets[set]).map((item,index) => {
-    const row = document.createElement(part === 2 ? "article" : "fieldset");
-    const heading = document.createElement(part === 2 ? "p" : "legend");
-    row.append(heading);
-    if (part === 2) {
-      const key = document.createElement("strong");
-      key.textContent = `(${item.key})`;
-      heading.append(`${index+1}. ${item.original} `,key,document.createElement("br"),item.rewrite);
-      const input = document.createElement("input");
-      input.type = "text";
-      input.autocomplete = "off";
-      input.spellcheck = false;
-      input.setAttribute("aria-label",`Answer ${index+1}`);
-      input.value = work.answers[index] ?? "";
-      input.oninput = () => update(index,input.value);
-      row.append(input);
-    } else {
-      if (part === 3) {
-        row.className = "meaning-question";
-        const strong = document.createElement("strong");
-        strong.textContent = item.highlight;
-        heading.append(`${index+1}. ${item.before}`,strong,item.after);
-      } else {
-        heading.textContent = `${index+1}. ${part === 0 ? item.sentence : item.blank}`;
-      }
-      const choices = document.createElement("div");
-      choices.className = "choices";
-      (part === 3 ? item.options : part === 0 ? item.meanings : item.forms).forEach((choice,position) => {
-        const label = document.createElement("label");
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = `q-${index}`;
-        input.checked = work.answers[index] === position;
-        input.onchange = () => update(index,position);
-        label.append(input,choice);
-        choices.append(label);
-      });
-      row.append(choices);
-    }
-    const note = document.createElement("p");
-    note.className = "note";
-    row.append(note);
-    $("items").append(row);
-    return {row,note,item};
-  });
-  function update(index,value) {
-    work.completed = checkedAnswers(work).filter(key => Number(key) !== index);
-    work.answers[index] = value;
-    work.checked = false;
-    showResults();
-    save();
-  }
-  function showResults() {
-    let score = 0;
-    let answered = 0;
-    rows.forEach(({row,note,item},index) => {
-      note.textContent = "";
-      const field = row.querySelector('input[type="text"]');
-      note.classList.remove("answer-correct","answer-incorrect");
-      if (field) {
-        field.classList.remove("answer-correct","answer-incorrect");
-        field.removeAttribute("aria-invalid");
-      }
-      const labels = row.querySelectorAll(".choices label");
-      labels.forEach(label=>label.classList.remove("correct","incorrect"));
-      const value = work.answers[index];
-      if (!work.checked || value === undefined || value === "") return;
-      if (part === 2) {
-        if (!value.trim()) return;
-        answered++;
-        const count = wordCount(value);
-        const hasKey = normalize(value).replace(/you'll/g,"you will").split(" ").includes(item.key.toLowerCase());
-        const correct = count >= 3 && count <= 6 && item.answers.some(answer=>normalize(answer)===normalize(value));
-        if (correct) score++;
-        const feedbackClass = correct ? "answer-correct" : "answer-incorrect";
-        note.classList.add(feedbackClass);
-        field.classList.add(feedbackClass);
-        field.setAttribute("aria-invalid",String(!correct));
-        note.textContent = correct ? "Correct." : count < 3 || count > 6 ? `Use 3 to 6 words. Model answer: ${item.answers[0]}.` : !hasKey ? `Use ${item.key} unchanged. Model answer: ${item.answers[0]}.` : `Model answer: ${item.answers[0]}.`;
-      } else {
-        answered++;
-        labels[item.correct].classList.add("correct");
-        if (value === item.correct) score++;
-        else labels[value].classList.add("incorrect");
-      }
-      if (part === 3) {
-        note.textContent = `Equivalent: ${item.before}${item.options[item.correct]}${item.after}`;
-      }
-    });
-    $("result").textContent = work.checked ? `${score} / 10 correct · ${10-answered} unanswered` : "";
-  }
-  $("exercise").onsubmit = event => { event.preventDefault(); work.checked = true; work.completed = Object.keys(work.answers).filter(index => answeredValue(work.answers[index])); showResults(); save(); };
-  $("clear").onclick = () => { work.answers = {}; work.completed = []; work.checked = false; save(); render(); };
-  showResults();
-  refreshProgress();
-}
-render();
-return {switchProfile};
+return createPractice({
+  domPrefix:"", prefix:"present-continuous-cae-v1:", preparedSets:questionSets,
+  setLabels:sets.map((_,index)=>`Set ${index+1}`),
+  freshMeanings:meaningItems.present,
+  functionDirection:"Choose what the if-clause is doing in the sentence."
+});
 })();
-function createPractice({domPrefix,prefix,sets,setLabels,functions,functionNotes,distractors,functionDirection,transformationDirection,freshMeanings,previewOptions}) {
-const questionSets = sets.map((set,setIndex) => set.map((data,index) => {
+function createPractice({domPrefix,prefix,sets,setLabels,functions,functionNotes,distractors,functionDirection,transformationDirection,freshMeanings,previewOptions,revisedItems,preparedSets}) {
+const questionSets = preparedSets ?? sets.map((set,setIndex) => set.map((data,index) => {
   const [sentence,type,blank,forms,original,key,rewrite,...answers] = data;
   const order = (index + setIndex) % 3;
   const shuffle = values => values.slice(3-order).concat(values.slice(0,3-order));
@@ -653,26 +590,48 @@ const questionSets = sets.map((set,setIndex) => set.map((data,index) => {
     meanings:shuffle([functions[type],...alternatives.map(other=>functions[other])]),
     explanation:functionNotes[type],correct:order};
 }));
+const practicePart = revisedItems ? 2 : 4;
+const finalPart = revisedItems ? 4 : 2;
+const partOrder = [0,1,3,practicePart,finalPart];
 const meaningSets = makeMeaningSets(questionSets,freshMeanings,previewOptions);
 const $ = id => document.getElementById(domPrefix + id);
 let guestState = emptyState();
-let state = activeProfile ? readStorage(prefix+"profile:"+activeProfile,emptyState()) : guestState;
+function reviseSavedAnswers(profileState) {
+  if (!revisedItems || profileState.thirdKwtRevision === 1) return profileState;
+  revisedItems.forEach((items,set) => {
+    for (const part of [2,3]) {
+      const work = profileState.work[`${set}:${part}`];
+      if (!work) continue;
+      const previewCount = Math.round((set+1)*4)-Math.round(set*4);
+      const previews = new Set(Array.from({length:previewCount},(_,i)=>(Math.floor(i*10/previewCount)+set+1)%10));
+      const affected = part === 2 ? items : items.filter(index => previews.has(index));
+      work.completed = checkedAnswers(work).filter(index => !affected.includes(Number(index)));
+      affected.forEach(index => delete work.answers[index]);
+    }
+  });
+  profileState.thirdKwtRevision = 1;
+  return profileState;
+}
+let state = reviseSavedAnswers(activeProfile ? readStorage(prefix+"profile:"+activeProfile,emptyState()) : guestState);
 function save() {
   if (activeProfile) writeStorage(prefix+"profile:"+activeProfile,state);
   showProfileStatus();
   refreshProgress();
 }
 function refreshProgress() {
-  showPracticeProgress(domPrefix.slice(0,-1),$("progress"),state,questionSets);
+  showPracticeProgress(domPrefix ? domPrefix.slice(0,-1) : "present",$("progress"),state,questionSets,partOrder);
 }
 function switchProfile(previousProfile) {
   state = activeProfile
     ? readStorage(prefix+"profile:"+activeProfile,previousProfile ? emptyState() : structuredClone(guestState))
     : guestState;
+  state = reviseSavedAnswers(state);
   save();
   render();
 }
 const partNames = ["Choose the function","Choose the correct form","Key word transformations","Match the Meaning"];
+partNames[practicePart] = "Key Word Transformations · Practice";
+partNames[finalPart] = "Key Word Transformations · Final Check";
 const directions = [functionDirection,"Choose the form that completes each sentence.","Complete the second sentence so it has the same meaning. Write 3 to 6 words, including the given word unchanged. Contractions count as two words."];
 const normalize = value => value.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?,]+$/,"").replace(/\s+/g," ");
 const expandNegative = value => normalize(value).replace(/\b(had|would|could|might)n't\b/g,"$1 not");
@@ -692,25 +651,75 @@ function render() {
   const {set,part} = state;
   const work = state.work[`${set}:${part}`] ??= {answers:{},checked:false};
   tabBar("sets",setLabels,set,index=>{state.set=index;});
-  tabBar("parts",practicePartOrder.map(id=>partNames[id]),practicePartOrder.indexOf(part),index=>{state.part=practicePartOrder[index];});
+  tabBar("parts",partOrder.map(id=>partNames[id]),partOrder.indexOf(part),index=>{state.part=partOrder[index];});
   $("title").textContent = `${setLabels[set]} · ${partNames[part]}`;
-  $("directions").textContent = part === 3 ? meaningInstruction : part === 2 && transformationDirection ? transformationDirection : directions[part];
+  const isTransformation = part === 2 || part === 4;
+  $("directions").textContent = part === 3 ? meaningInstruction : isTransformation ? (transformationDirection ?? directions[2]) : directions[part];
+  if (part === finalPart) {
+    $("directions").append(" Press Enter in an answer field to check that answer, or use Check answers to check all filled fields.");
+  }
   $("items").replaceChildren();
-  const rows = (part === 3 ? meaningSets[set] : questionSets[set]).map((item,index) => {
-    const row = document.createElement(part === 2 ? "article" : "fieldset");
-    const heading = document.createElement(part === 2 ? "p" : "legend");
+  const single = part === practicePart;
+  const items = part === 3 ? meaningSets[set] : questionSets[set];
+  const indexOnScreen = Math.min(work.cursor ?? 0, items.length - 1);
+  const visible = single ? [[items[indexOnScreen],indexOnScreen]] : items.map((item,index) => [item,index]);
+  $("exercise").classList.toggle("single-kwt",single);
+  $("exercise").querySelector('button[type="submit"], .primary').textContent = single ? "Check answer" : "Check answers";
+  {
+    const instructions = $("instructions");
+    const sheet = $("sheet");
+    if (single) {
+      if (instructions.nextElementSibling !== sheet) sheet.before(instructions);
+      $("directions").textContent = "Keep the meaning. Use 3–6 words and keep the key word unchanged. Contractions count as two words. Use ← / → to move between questions.";
+    } else if (instructions.parentElement !== sheet) {
+      sheet.prepend(instructions);
+    }
+    instructions.classList.toggle("kwt-compact-instructions",single);
+    $("kwt-nav").hidden = !single;
+    $("kwt-position").textContent = `Question ${indexOnScreen+1} of ${items.length}`;
+    for (const [id,delta] of [["kwt-prev",-1],["kwt-next",1]]) {
+      const button = $(id);
+      button.disabled = !items[indexOnScreen+delta];
+      button.onclick = () => {
+        work.cursor = indexOnScreen+delta;
+        save();
+        render();
+        $("items").querySelector("input").focus({preventScroll:true});
+      };
+    }
+  }
+  const rows = visible.map(([item,index]) => {
+    const row = document.createElement(isTransformation ? "article" : "fieldset");
+    const heading = document.createElement(isTransformation ? "p" : "legend");
     row.append(heading);
-    if (part === 2) {
+    if (isTransformation) {
       const key = document.createElement("strong");
       key.textContent = `(${item.key})`;
-      heading.append(`${index+1}. ${item.original} `,key,document.createElement("br"),item.rewrite);
+      if (single) {
+        const original = document.createElement("span");
+        original.className = "kwt-original";
+        original.textContent = item.original;
+        const rewrite = document.createElement("span");
+        rewrite.className = "kwt-rewrite";
+        rewrite.textContent = item.rewrite.replace("__","________");
+        heading.append(original,key,rewrite);
+      } else {
+        heading.append(`${index+1}. ${item.original} `,key,document.createElement("br"),item.rewrite);
+      }
       const input = document.createElement("input");
       input.type = "text";
       input.autocomplete = "off";
       input.spellcheck = false;
+      if (single) input.required = true;
       input.setAttribute("aria-label",`Answer ${index+1}`);
       input.value = work.answers[index] ?? "";
       input.oninput = () => update(index,input.value);
+      input.enterKeyHint = "done";
+      input.onkeydown = event => {
+        if (event.key !== "Enter" || event.isComposing) return;
+        event.preventDefault();
+        checkAnswer(index);
+      };
       row.append(input);
     } else {
       if (part === 3) {
@@ -737,9 +746,10 @@ function render() {
     }
     const note = document.createElement("p");
     note.className = "note";
+    if (isTransformation) note.setAttribute("role","status");
     row.append(note);
     $("items").append(row);
-    return {row,note,item};
+    return {row,note,item,index};
   });
   function update(index,value) {
     work.completed = checkedAnswers(work).filter(key => Number(key) !== index);
@@ -748,10 +758,16 @@ function render() {
     showResults();
     save();
   }
+  function checkAnswer(index) {
+    if (!answeredValue(work.answers[index])) return;
+    work.completed = [...new Set([...checkedAnswers(work),String(index)])];
+    showResults();
+    save();
+  }
   function showResults() {
     let score = 0;
     let answered = 0;
-    rows.forEach(({row,note,item},index) => {
+    rows.forEach(({row,note,item,index}) => {
       note.textContent = "";
       const field = row.querySelector('input[type="text"]');
       note.classList.remove("answer-correct","answer-incorrect");
@@ -762,13 +778,15 @@ function render() {
       const labels = row.querySelectorAll(".choices label");
       labels.forEach(label=>label.classList.remove("correct","incorrect"));
       const value = work.answers[index];
-      if (!work.checked || value === undefined || value === "") return;
-      if (part === 2) {
+      if (!(isTransformation ? checkedAnswers(work).includes(String(index)) : work.checked) || value === undefined || value === "") return;
+      if (isTransformation) {
         if (!value.trim()) return;
         answered++;
         const count = wordCount(value);
         const hasKey = normalize(value).split(" ").includes(item.key.toLowerCase());
-        const correct = count >= 3 && count <= 6 && hasKey && item.answers.some(answer=>expandNegative(answer)===expandNegative(value));
+        const correct = count >= 3 && count <= 6 && (preparedSets
+          ? item.answers.some(answer=>normalize(answer)===normalize(value))
+          : hasKey && item.answers.some(answer=>expandNegative(answer)===expandNegative(value)));
         if (correct) score++;
         const feedbackClass = correct ? "answer-correct" : "answer-incorrect";
         note.classList.add(feedbackClass);
@@ -786,10 +804,18 @@ function render() {
         note.textContent = `Equivalent: ${item.before}${item.options[item.correct]}${item.after}`;
       }
     });
-    $("result").textContent = work.checked ? `${score} / ${rows.length} correct · ${rows.length-answered} unanswered` : "";
+    $("result").textContent = !single && (isTransformation ? checkedAnswers(work).length > 0 : work.checked) ? `${score} / ${rows.length} correct · ${rows.length-answered} unanswered` : "";
   }
-  $("exercise").onsubmit = event => { event.preventDefault(); work.checked = true; work.completed = Object.keys(work.answers).filter(index => answeredValue(work.answers[index])); showResults(); save(); };
-  $("clear").onclick = () => { work.answers = {}; work.completed = []; work.checked = false; save(); render(); };
+  $("exercise").onsubmit = event => { event.preventDefault();
+    if (single) {
+      checkAnswer(indexOnScreen);
+    } else {
+      work.checked = true;
+      work.completed = Object.keys(work.answers).filter(index => answeredValue(work.answers[index]));
+    }
+    showResults();
+    save(); };
+  $("clear").onclick = () => { work.answers = {}; work.completed = []; work.checked = false; if (single) work.cursor = 0; save(); render(); };
   showResults();
   refreshProgress();
 }
@@ -797,13 +823,13 @@ render();
 return {switchProfile};
 }
 const thirdPractice = createPractice({
-freshMeanings:meaningItems.third, domPrefix:"third-", prefix:"third-conditional-mixed-cae-v1:",
+freshMeanings:meaningItems.third, domPrefix:"third-", revisedItems:[[0, 4, 8], [2, 9, 7], [0, 7], [2, 3]], prefix:"third-conditional-mixed-cae-v1:",
 distractors:type => type >= 3 ? [type === 3 ? 4 : 3, 5] : [(type+1)%3,(type+2)%3],
 functionDirection:"Decide what the speaker is doing. For sentences about a real factor, decide whether it helped or got in the way.",
 functions: ["Present an expected alternative past result", "Suggest that a particular outcome might have happened", "Show what an alternative condition would have enabled", "Imagine the past without a contributing factor that helped", "Imagine the past without an obstacle that got in the way", "State a condition for an open future decision"],
 functionNotes: ["Would have + past participle presents the result as expected under the imagined condition.", "Might have + past participle presents the past result as a possibility.", "Could have + past participle points to a past opportunity or ability.", "The named factor helped. The speaker imagines the past without that help.", "The named factor was an obstacle. The speaker imagines the past without it."],
 setLabels: ["Set 1","Set 2","Set 3","Set 4"],
-sets: [[["If the crew had trained together, the crew would have stood a better chance.", 0, "If the crew had trained together, the crew __.", ["would have stood a better chance", "would had stood a better chance", "would be stood a better chance"], "Had the crew trained together, the crew would have stood a better chance.", "STOOD", "If the crew had trained together, the crew would __.", "have stood a better chance"], ["Had access been granted sooner, we could have examined the primary sources.", 2, "__ sooner, we could have examined the primary sources.", ["Had access been granted", "Had access be granted", "Had granted access"], "If access had been granted sooner, we could have examined the primary sources.", "GRANTED", "__ sooner, we could have examined the primary sources.", "had access been granted"], ["But for the dramatic change in temperature, the trial would have gone ahead.", 4, "__ the dramatic change in temperature, the trial would have gone ahead.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the dramatic change in temperature, the trial would have gone ahead.", "BUT", "__ dramatic change in temperature, the trial would have gone ahead.", "but for the"], ["Had we checked it out, we could have made better use of our visit.", 2, "__, we could have made better use of our visit.", ["Had we checked it out", "Had checked it out we", "If had we checked it out"], "If we had checked it out, we could have made better use of our visit.", "CHECKED", "__, we could have made better use of our visit.", "had we checked it out"], ["If they had found common ground, they could have prevented the argument.", 2, "If they had found common ground, they __.", ["could have prevented the argument", "could had prevented the argument", "could be prevented the argument"], "Had they found common ground, they could have prevented the argument.", "PREVENTED", "If they had found common ground, they could __.", "have prevented the argument"], ["If the team had verified its sources, it would not have published the misinformation.", 0, "If the team __ its sources, it would not have published the misinformation.", ["had verified", "would have verified", "has verified"], "The team failed to verify its sources, so it published the misinformation.", "VERIFIED", "If the team __ sources, it would not have published the misinformation.", "had verified its"], ["Had the pilot not risen to the challenge, the rescue would have failed.", 0, "__, the rescue would have failed.", ["Had the pilot not risen to the challenge", "Had not the pilot risen to the challenge", "If had the pilot not risen to the challenge"], "If the pilot had not risen to the challenge, the rescue would have failed.", "RISEN", "__ the challenge, the rescue would have failed.", "had the pilot not risen to"], ["If it hadn’t been for the workshop notes, I would have struggled to make good use of the session.", 3, "__ the workshop notes, I would have struggled to make good use of the session.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the workshop notes, I would have struggled to make good use of the session.", "BEEN", "__ the workshop notes, I would have struggled to make good use of the session.", "if it hadn’t been for"], ["If the team had anticipated the changes, the team might have avoided the disruption.", 1, "If the team had anticipated the changes, the team __.", ["might have avoided the disruption", "might had avoided the disruption", "might be avoided the disruption"], "Had the team anticipated the changes, the team might have avoided the disruption.", "AVOIDED", "If the team had anticipated the changes, the team might __.", "have avoided the disruption"], ["Had it not been for the mediator’s intervention, they might not have settled their differences.", 3, "__ the mediator’s intervention, they might not have settled their differences.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the mediator’s intervention, they might not have settled their differences.", "HAD", "__ the mediator’s intervention, they might not have settled their differences.", "had it not been for"]], [["Had the team not received funding, the project would have met with failure.", 0, "__, the project would have met with failure.", ["Had the team not received funding", "Had not the team received funding", "If had the team not received funding"], "If the team had not received funding, the project would have met with failure.", "FUNDING", "__, the project would have met with failure.", "had the team not received funding"], ["Had the research team not anonymised the data, it might have compromised participants’ privacy.", 1, "__ the data, it might have compromised participants’ privacy.", ["Had the research team not anonymised", "Had not the research team anonymised", "Had the research team not anonymise"], "If the research team had not anonymised the data, it might have compromised participants’ privacy.", "HAD", "__ the data, it might have compromised participants’ privacy.", "had the research team not anonymised"], ["If the council had introduced sweeping changes, the council might have improved access considerably.", 1, "If the council had introduced sweeping changes, the council __.", ["might have improved access considerably", "might had improved access considerably", "might be improved access considerably"], "Had the council introduced sweeping changes, the council might have improved access considerably.", "IMPROVED", "If the council had introduced sweeping changes, the council might __.", "have improved access considerably"], ["Had it not been for his lack of experience, he could have used the placement to his advantage.", 4, "__ his lack of experience, he could have used the placement to his advantage.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for his lack of experience, he could have used the placement to his advantage.", "HAD", "__ his lack of experience, he could have used the placement to his advantage.", "had it not been for"], ["Had she not given up, they would not have made peace.", 0, "__, they would not have made peace.", ["Had she not given up", "Had not she given up", "If had she not given up"], "If she had not given up, they would not have made peace.", "GIVEN", "__, they would not have made peace.", "had she not given up"], ["If the archive had granted us access, we could have consulted the original records.", 2, "If the archive had granted us access, we __ the original records.", ["could have consulted", "could consulted", "could have consult"], "We were unable to consult the original records because the archive did not grant us access.", "BEEN", "If the archive had granted us access, we __ able to consult the original records.", "would have been"], ["But for the coach’s support, she might not have realised her lifelong ambition.", 3, "__ the coach’s support, she might not have realised her lifelong ambition.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the coach’s support, she might not have realised her lifelong ambition.", "BUT", "__ coach’s support, she might not have realised her lifelong ambition.", "but for the"], ["Had she not turned it down, she could have gained some experience.", 2, "__, she could have gained some experience.", ["Had she not turned it down", "Had not she turned it down", "If had she not turned it down"], "If she had not turned it down, she could have gained some experience.", "TURNED", "__, she could have gained some experience.", "had she not turned it down"], ["If it hadn’t been for the sudden change, we would have had enough time to prepare.", 4, "__ the sudden change, we would have had enough time to prepare.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the sudden change, we would have had enough time to prepare.", "BEEN", "__ the sudden change, we would have had enough time to prepare.", "if it hadn’t been for"], ["If they had stayed in touch, they might have avoided the misunderstanding.", 1, "If they had stayed in touch, they __.", ["might have avoided the misunderstanding", "might had avoided the misunderstanding", "might be avoided the misunderstanding"], "Had they stayed in touch, they might have avoided the misunderstanding.", "AVOIDED", "If they had stayed in touch, they might __.", "have avoided the misunderstanding"]], [["If the candidate had been fully qualified, the candidate would have stood a better chance.", 0, "If the candidate had been fully qualified, the candidate __.", ["would have stood a better chance", "would had stood a better chance", "would be stood a better chance"], "Had the candidate been fully qualified, the candidate would have stood a better chance.", "STOOD", "If the candidate had been fully qualified, the candidate would __.", "have stood a better chance"], ["Had they put forward a clearer hypothesis, they might have secured funding.", 1, "__ a clearer hypothesis, they might have secured funding.", ["Had they put forward", "Had they putted forward", "Were they put forward"], "If they had put forward a clearer hypothesis, they might have secured funding.", "FORWARD", "__ a clearer hypothesis, they might have secured funding.", "had they put forward"], ["Had he not changed his tune, the others would have walked out.", 0, "__, the others would have walked out.", ["Had he not changed his tune", "Had not he changed his tune", "If had he not changed his tune"], "If he had not changed his tune, the others would have walked out.", "CHANGED", "__, the others would have walked out.", "had he not changed his tune"], ["Had it not been for the useful contacts, she might have turned the offer down.", 3, "__ the useful contacts, she might have turned the offer down.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the useful contacts, she might have turned the offer down.", "HAD", "__ the useful contacts, she might have turned the offer down.", "had it not been for"], ["If it hadn’t been for the dispute over rent, they might not have fallen out.", 4, "__ the dispute over rent, they might not have fallen out.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the dispute over rent, they might not have fallen out.", "BEEN", "__ the dispute over rent, they might not have fallen out.", "if it hadn’t been for"], ["If the database hadn’t crashed, we could have compiled the results before the deadline.", 2, "If the database hadn’t crashed, we __ the results before the deadline.", ["could have compiled", "can have compiled", "could had compiled"], "The database crashed, so we were unable to compile the results before the deadline.", "ABLE", "If the database hadn’t crashed, we __ compile the results before the deadline.", "would have been able to"], ["If it hadn’t been for her calm response, the performance might have met with failure.", 3, "__ her calm response, the performance might have met with failure.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for her calm response, the performance might have met with failure.", "BEEN", "__ her calm response, the performance might have met with failure.", "if it hadn’t been for"], ["If we had made better use of our time, we could have paid off the loan sooner.", 2, "If we had made better use of our time, we __.", ["could have paid off the loan sooner", "could had paid off the loan sooner", "could be paid off the loan sooner"], "Had we made better use of our time, we could have paid off the loan sooner.", "PAID", "If we had made better use of our time, we could __.", "have paid off the loan sooner"], ["But for the last-minute change, we could have put the original plan into practice.", 4, "__ the last-minute change, we could have put the original plan into practice.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the last-minute change, we could have put the original plan into practice.", "BUT", "__ last-minute change, we could have put the original plan into practice.", "but for the"], ["Had they not settled their differences, the dispute could have escalated.", 2, "__, the dispute could have escalated.", ["Had they not settled their differences", "Had not they settled their differences", "If had they not settled their differences"], "If they had not settled their differences, the dispute could have escalated.", "SETTLED", "__, the dispute could have escalated.", "had they not settled their differences"]], [["Had she not received training, she would not have risen to the challenge.", 0, "__, she would not have risen to the challenge.", ["Had she not received training", "Had not she received training", "If had she not received training"], "If she had not received training, she would not have risen to the challenge.", "RECEIVED", "__, she would not have risen to the challenge.", "had she not received training"], ["But for the grant, the team could not have carried out the follow-up study.", 3, "But for the grant, the team __ the follow-up study.", ["could not have carried out", "could have not carry out", "could not had carried out"], "But for the grant, the team could not have carried out the follow-up study.", "HAD", "__ the grant, the team could not have carried out the follow-up study.", "had it not been for"], ["If they had changed their ways, they might have avoided a serious setback.", 1, "If they had changed their ways, they __.", ["might have avoided a serious setback", "might had avoided a serious setback", "might be avoided a serious setback"], "Had they changed their ways, they might have avoided a serious setback.", "AVOIDED", "If they had changed their ways, they might __.", "have avoided a serious setback"], ["If he had checked out the course, he could have made better use of his time.", 2, "If he had checked out the course, he __.", ["could have made better use of his time", "could had made better use of his time", "could be made better use of his time"], "Had he checked out the course, he could have made better use of his time.", "MADE", "If he had checked out the course, he could __ time.", "have made better use of his"], ["Had they found common ground, we could have avoided the dispute.", 2, "__, we could have avoided the dispute.", ["Had they found common ground", "Had found common ground they", "If had they found common ground"], "If they had found common ground, we could have avoided the dispute.", "FOUND", "__, we could have avoided the dispute.", "had they found common ground"], ["If we had interviewed two more witnesses, we might have uncovered new evidence.", 1, "If we had interviewed two more witnesses, we __ new evidence.", ["might have uncovered", "might uncover", "might had uncovered"], "Interviewing two more witnesses could perhaps have led us to uncover new evidence.", "MIGHT", "If we had interviewed two more witnesses, we __ new evidence.", "might have uncovered"], ["But for the equipment failure, the expedition would have stood a much better chance.", 4, "__ the equipment failure, the expedition would have stood a much better chance.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the equipment failure, the expedition would have stood a much better chance.", "BUT", "__ equipment failure, the expedition would have stood a much better chance.", "but for the"], ["Had we not seen through it, the manager might have covered up the mistake.", 1, "__, the manager might have covered up the mistake.", ["Had we not seen through it", "Had not we seen through it", "If had we not seen through it"], "If we had not seen through it, the manager might have covered up the mistake.", "SEEN", "__, the manager might have covered up the mistake.", "had we not seen through it"], ["Had it not been for the welcome change of pace, we could not have kept going.", 3, "__ the welcome change of pace, we could not have kept going.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the welcome change of pace, we could not have kept going.", "HAD", "__ the welcome change of pace, we could not have kept going.", "had it not been for"], ["If it hadn’t been for the neighbours’ complaint, the argument might never have started.", 4, "__ the neighbours’ complaint, the argument might never have started.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the neighbours’ complaint, the argument might never have started.", "BEEN", "__ the neighbours’ complaint, the argument might never have started.", "if it hadn’t been for"]]],
+sets: [[["If the crew had trained together, the crew would have stood a better chance.", 0, "If the crew had trained together, the crew __.", ["would have stood a better chance", "would had stood a better chance", "would be stood a better chance"], "The crew did not train together, so their chances were worse.", "STOOD", "If the crew had trained together, they would __.", "have stood a better chance"], ["Had access been granted sooner, we could have examined the primary sources.", 2, "__ sooner, we could have examined the primary sources.", ["Had access been granted", "Had access be granted", "Had granted access"], "If access had been granted sooner, we could have examined the primary sources.", "GRANTED", "__ sooner, we could have examined the primary sources.", "had access been granted"], ["But for the dramatic change in temperature, the trial would have gone ahead.", 4, "__ the dramatic change in temperature, the trial would have gone ahead.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the dramatic change in temperature, the trial would have gone ahead.", "BUT", "__ dramatic change in temperature, the trial would have gone ahead.", "but for the"], ["Had we checked it out, we could have made better use of our visit.", 2, "__, we could have made better use of our visit.", ["Had we checked it out", "Had checked it out we", "If had we checked it out"], "If we had checked it out, we could have made better use of our visit.", "CHECKED", "__, we could have made better use of our visit.", "had we checked it out"], ["If they had found common ground, they could have prevented the argument.", 2, "If they had found common ground, they __.", ["could have prevented the argument", "could had prevented the argument", "could be prevented the argument"], "They failed to find common ground, so they lost the chance to prevent the argument.", "PREVENTED", "If they had found common ground, they __ the argument.", "could have prevented"], ["If the team had verified its sources, it would not have published the misinformation.", 0, "If the team __ its sources, it would not have published the misinformation.", ["had verified", "would have verified", "has verified"], "The team failed to verify its sources, so it published the misinformation.", "VERIFIED", "If the team __ sources, it would not have published the misinformation.", "had verified its"], ["Had the pilot not risen to the challenge, the rescue would have failed.", 0, "__, the rescue would have failed.", ["Had the pilot not risen to the challenge", "Had not the pilot risen to the challenge", "If had the pilot not risen to the challenge"], "If the pilot had not risen to the challenge, the rescue would have failed.", "RISEN", "__ the challenge, the rescue would have failed.", "had the pilot not risen to"], ["If it hadn’t been for the workshop notes, I would have struggled to make good use of the session.", 3, "__ the workshop notes, I would have struggled to make good use of the session.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the workshop notes, I would have struggled to make good use of the session.", "BEEN", "__ the workshop notes, I would have struggled to make good use of the session.", "if it hadn’t been for"], ["If the team had anticipated the changes, the team might have avoided the disruption.", 1, "If the team had anticipated the changes, the team __.", ["might have avoided the disruption", "might had avoided the disruption", "might be avoided the disruption"], "Anticipating the changes could perhaps have spared the team the disruption.", "AVOIDED", "If the team had anticipated the changes, they __ the disruption.", "might have avoided"], ["Had it not been for the mediator’s intervention, they might not have settled their differences.", 3, "__ the mediator’s intervention, they might not have settled their differences.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the mediator’s intervention, they might not have settled their differences.", "HAD", "__ the mediator’s intervention, they might not have settled their differences.", "had it not been for"]], [["Had the team not received funding, the project would have met with failure.", 0, "__, the project would have met with failure.", ["Had the team not received funding", "Had not the team received funding", "If had the team not received funding"], "If the team had not received funding, the project would have met with failure.", "FUNDING", "__, the project would have met with failure.", "had the team not received funding"], ["Had the research team not anonymised the data, it might have compromised participants’ privacy.", 1, "__ the data, it might have compromised participants’ privacy.", ["Had the research team not anonymised", "Had not the research team anonymised", "Had the research team not anonymise"], "If the research team had not anonymised the data, it might have compromised participants’ privacy.", "HAD", "__ the data, it might have compromised participants’ privacy.", "had the research team not anonymised"], ["If the council had introduced sweeping changes, the council might have improved access considerably.", 1, "If the council had introduced sweeping changes, the council __.", ["might have improved access considerably", "might had improved access considerably", "might be improved access considerably"], "Introducing sweeping changes might have helped the council improve access considerably.", "IMPROVED", "If the council had introduced sweeping changes, it __ access considerably.", "might have improved"], ["Had it not been for his lack of experience, he could have used the placement to his advantage.", 4, "__ his lack of experience, he could have used the placement to his advantage.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for his lack of experience, he could have used the placement to his advantage.", "HAD", "__ his lack of experience, he could have used the placement to his advantage.", "had it not been for"], ["Had she not given up, they would not have made peace.", 0, "__, they would not have made peace.", ["Had she not given up", "Had not she given up", "If had she not given up"], "If she had not given up, they would not have made peace.", "GIVEN", "__, they would not have made peace.", "had she not given up"], ["If the archive had granted us access, we could have consulted the original records.", 2, "If the archive had granted us access, we __ the original records.", ["could have consulted", "could consulted", "could have consult"], "We were unable to consult the original records because the archive did not grant us access.", "BEEN", "If the archive had granted us access, we __ able to consult the original records.", "would have been"], ["But for the coach’s support, she might not have realised her lifelong ambition.", 3, "__ the coach’s support, she might not have realised her lifelong ambition.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the coach’s support, she might not have realised her lifelong ambition.", "BUT", "__ coach’s support, she might not have realised her lifelong ambition.", "but for the"], ["Had she not turned it down, she could have gained some experience.", 2, "__, she could have gained some experience.", ["Had she not turned it down", "Had not she turned it down", "If had she not turned it down"], "If she had not turned the placement down, she could have gained some experience.", "TURNED", "__ the placement down, she could have gained some experience.", "had she not turned"], ["If it hadn’t been for the sudden change, we would have had enough time to prepare.", 4, "__ the sudden change, we would have had enough time to prepare.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the sudden change, we would have had enough time to prepare.", "BEEN", "__ the sudden change, we would have had enough time to prepare.", "if it hadn’t been for"], ["If they had stayed in touch, they might have avoided the misunderstanding.", 1, "If they had stayed in touch, they __.", ["might have avoided the misunderstanding", "might had avoided the misunderstanding", "might be avoided the misunderstanding"], "Staying in touch could perhaps have spared them the misunderstanding.", "AVOIDED", "If they had stayed in touch, they __ the misunderstanding.", "might have avoided"]], [["If the candidate had been fully qualified, the candidate would have stood a better chance.", 0, "If the candidate had been fully qualified, the candidate __.", ["would have stood a better chance", "would had stood a better chance", "would be stood a better chance"], "The candidate was not fully qualified, which reduced their chances.", "STOOD", "If the candidate had been fully qualified, they __ a better chance.", "would have stood"], ["Had they put forward a clearer hypothesis, they might have secured funding.", 1, "__ a clearer hypothesis, they might have secured funding.", ["Had they put forward", "Had they putted forward", "Were they put forward"], "If they had put forward a clearer hypothesis, they might have secured funding.", "FORWARD", "__ a clearer hypothesis, they might have secured funding.", "had they put forward"], ["Had he not changed his tune, the others would have walked out.", 0, "__, the others would have walked out.", ["Had he not changed his tune", "Had not he changed his tune", "If had he not changed his tune"], "If he had not changed his tune, the others would have walked out.", "CHANGED", "__, the others would have walked out.", "had he not changed his tune"], ["Had it not been for the useful contacts, she might have turned the offer down.", 3, "__ the useful contacts, she might have turned the offer down.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the useful contacts, she might have turned the offer down.", "HAD", "__ the useful contacts, she might have turned the offer down.", "had it not been for"], ["If it hadn’t been for the dispute over rent, they might not have fallen out.", 4, "__ the dispute over rent, they might not have fallen out.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the dispute over rent, they might not have fallen out.", "BEEN", "__ the dispute over rent, they might not have fallen out.", "if it hadn’t been for"], ["If the database hadn’t crashed, we could have compiled the results before the deadline.", 2, "If the database hadn’t crashed, we __ the results before the deadline.", ["could have compiled", "can have compiled", "could had compiled"], "The database crashed, so we were unable to compile the results before the deadline.", "ABLE", "If the database hadn’t crashed, we __ compile the results before the deadline.", "would have been able to"], ["If it hadn’t been for her calm response, the performance might have met with failure.", 3, "__ her calm response, the performance might have met with failure.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for her calm response, the performance might have met with failure.", "BEEN", "__ her calm response, the performance might have met with failure.", "if it hadn’t been for"], ["If we had made better use of our time, we could have paid off the loan sooner.", 2, "If we had made better use of our time, we __.", ["could have paid off the loan sooner", "could had paid off the loan sooner", "could be paid off the loan sooner"], "Using our time more efficiently would have enabled us to pay off the loan sooner.", "PAID", "If we had made better use of our time, we __ the loan sooner.", "could have paid"], ["But for the last-minute change, we could have put the original plan into practice.", 4, "__ the last-minute change, we could have put the original plan into practice.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the last-minute change, we could have put the original plan into practice.", "BUT", "__ last-minute change, we could have put the original plan into practice.", "but for the"], ["Had they not settled their differences, the dispute could have escalated.", 2, "__, the dispute could have escalated.", ["Had they not settled their differences", "Had not they settled their differences", "If had they not settled their differences"], "If they had not settled their differences, the dispute could have escalated.", "SETTLED", "__, the dispute could have escalated.", "had they not settled their differences"]], [["Had she not received training, she would not have risen to the challenge.", 0, "__, she would not have risen to the challenge.", ["Had she not received training", "Had not she received training", "If had she not received training"], "If she had not received training, she would not have risen to the challenge.", "RECEIVED", "__, she would not have risen to the challenge.", "had she not received training"], ["But for the grant, the team could not have carried out the follow-up study.", 3, "But for the grant, the team __ the follow-up study.", ["could not have carried out", "could have not carry out", "could not had carried out"], "But for the grant, the team could not have carried out the follow-up study.", "HAD", "__ the grant, the team could not have carried out the follow-up study.", "had it not been for"], ["If they had changed their ways, they might have avoided a serious setback.", 1, "If they had changed their ways, they __.", ["might have avoided a serious setback", "might had avoided a serious setback", "might be avoided a serious setback"], "Changing their ways might have spared them a serious setback.", "AVOIDED", "If they had changed their ways, they __ a serious setback.", "might have avoided"], ["If he had checked out the course, he could have made better use of his time.", 2, "If he had checked out the course, he __.", ["could have made better use of his time", "could had made better use of his time", "could be made better use of his time"], "Checking out the course would have enabled him to use his time more effectively.", "MADE", "If he had checked out the course, he __ of his time.", "could have made better use"], ["Had they found common ground, we could have avoided the dispute.", 2, "__, we could have avoided the dispute.", ["Had they found common ground", "Had found common ground they", "If had they found common ground"], "If they had found common ground, we could have avoided the dispute.", "FOUND", "__, we could have avoided the dispute.", "had they found common ground"], ["If we had interviewed two more witnesses, we might have uncovered new evidence.", 1, "If we had interviewed two more witnesses, we __ new evidence.", ["might have uncovered", "might uncover", "might had uncovered"], "Interviewing two more witnesses could perhaps have led us to uncover new evidence.", "MIGHT", "If we had interviewed two more witnesses, we __ new evidence.", "might have uncovered"], ["But for the equipment failure, the expedition would have stood a much better chance.", 4, "__ the equipment failure, the expedition would have stood a much better chance.", ["But for", "If it would have been for", "Had not it been for"], "If it hadn’t been for the equipment failure, the expedition would have stood a much better chance.", "BUT", "__ equipment failure, the expedition would have stood a much better chance.", "but for the"], ["Had we not seen through it, the manager might have covered up the mistake.", 1, "__, the manager might have covered up the mistake.", ["Had we not seen through it", "Had not we seen through it", "If had we not seen through it"], "If we had not seen through it, the manager might have covered up the mistake.", "SEEN", "__, the manager might have covered up the mistake.", "had we not seen through it"], ["Had it not been for the welcome change of pace, we could not have kept going.", 3, "__ the welcome change of pace, we could not have kept going.", ["Had it not been for", "If it would have been for", "Had not it been for"], "But for the welcome change of pace, we could not have kept going.", "HAD", "__ the welcome change of pace, we could not have kept going.", "had it not been for"], ["If it hadn’t been for the neighbours’ complaint, the argument might never have started.", 4, "__ the neighbours’ complaint, the argument might never have started.", ["If it hadn’t been for", "If it would have been for", "Had not it been for"], "Had it not been for the neighbours’ complaint, the argument might never have started.", "BEEN", "__ the neighbours’ complaint, the argument might never have started.", "if it hadn’t been for"]]],
 });
 const wishPractice = createPractice({
 freshMeanings:meaningItems.wish, domPrefix:"wish-", prefix:"cae-past-regrets-v1:",
@@ -861,12 +887,15 @@ profileForm.onsubmit = event => {
 guestButton.onclick = () => selectProfile("");
 nameInput.value = activeProfile;
 showProfileStatus();
+const topicPicker = document.getElementById("topic-picker");
+const topicName = document.getElementById("current-topic");
 const topicButtons = [...document.querySelectorAll('#topics button')];
 function showTopic(topic) {
   document.documentElement.dataset.topic = topic;
   for (const button of topicButtons) {
     const selected = button.dataset.page === topic;
     button.setAttribute('aria-pressed',selected);
+    if (selected) topicName.textContent = button.getAttribute("aria-label");
     document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
   }
 }
@@ -876,8 +905,30 @@ const topicFromHash = () => {
 };
 for (const button of topicButtons) button.onclick = () => {
   showTopic(button.dataset.page);
+  topicPicker.open = false;
+  topicPicker.querySelector("summary").focus({preventScroll:true});
   location.hash = button.dataset.page;
 };
+document.addEventListener("keydown",event => {
+  const backward = event.key === "ArrowLeft";
+  if ((!backward && event.key !== "ArrowRight") || event.defaultPrevented ||
+      event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const form = document.querySelector("main > div:not([hidden]) form.single-kwt");
+  if (!form) return;
+  const field = form.querySelector('input[type="text"]');
+  const target = event.target;
+  if (target === field) {
+    // Preserve caret movement and selection while editing an unchecked answer.
+    const edge = backward ? 0 : field.value.length;
+    if (!field.hasAttribute("aria-invalid") &&
+        (field.selectionStart !== edge || field.selectionEnd !== edge)) return;
+  } else if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]")) {
+    return;
+  }
+  const button = form.querySelector(backward ? '[aria-keyshortcuts="ArrowLeft"]' : '[aria-keyshortcuts="ArrowRight"]');
+  event.preventDefault();
+  if (!event.repeat && button && !button.disabled) button.click();
+});
 addEventListener('hashchange',topicFromHash);
 topicFromHash();
 </script>
