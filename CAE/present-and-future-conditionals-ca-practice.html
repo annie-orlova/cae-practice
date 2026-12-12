@@ -137,6 +137,15 @@ nav[aria-label="Sets"] button[aria-pressed=true]{box-shadow:inset 0 -3px var(--a
 .kwt-compact-instructions{margin:12px 0;color:#565e64}
 .kwt-compact-instructions h2{font-size:.875rem;margin:0 0 3px}
 .kwt-compact-instructions p{font-size:.8125rem;margin:0}
+
+nav[aria-label="Parts"] button[data-part-progress]{
+  background:#fff;border-color:#e4e6e8;
+}
+nav[aria-label="Parts"] button[data-part-progress="errors"]{background:#faedf3;border-color:#ecd0de}
+nav[aria-label="Parts"] button[data-part-progress="working"]{background:#fff7df;border-color:#ebdda9}
+nav[aria-label="Parts"] button[data-part-progress="perfect"]{background:#edf6ef;border-color:#c5dac9}
+nav[aria-label="Parts"] button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+.part-count{display:inline-block;margin-inline-start:.55em;font-size:.73em;color:#505a5d;white-space:nowrap}
 </style>
 
 <main>
@@ -620,6 +629,37 @@ function save() {
 }
 function refreshProgress() {
   showPracticeProgress(domPrefix ? domPrefix.slice(0,-1) : "present",$("progress"),state,questionSets,partOrder);
+  const set = state.set;
+  $("parts").querySelectorAll("button").forEach((button,position) => {
+    const part = partOrder[position];
+    const work = state.work[`${set}:${part}`];
+    const items = (part === 3 ? meaningSets : questionSets)[set];
+    const checked = checkedAnswers(work);
+    const errors = checked.filter(index => {
+      const item = items[index];
+      const value = work.answers[index];
+      return part === practicePart || part === finalPart
+        ? !gradeTransformation(item,value).correct
+        : value !== item.correct;
+    }).length;
+    const started = checked.length || Object.values(work?.answers ?? {}).some(answeredValue);
+    const status = !started ? "empty"
+      : checked.length === items.length && !errors ? "perfect"
+      : errors * 10 > checked.length ? "errors" : "working";
+    button.dataset.partProgress = status;
+    const label = partNames[part];
+    button.setAttribute("aria-label",label);
+    let badge = button.querySelector("small");
+    if (!badge) {
+      badge = document.createElement("small");
+      badge.className = "part-count";
+      button.append(badge);
+    }
+    badge.textContent = `${checked.length}/${items.length}`;
+    const detail = `${badge.textContent} checked · ${errors} incorrect`;
+    button.title = detail;
+    button.setAttribute("aria-description",detail);
+  });
 }
 function switchProfile(previousProfile) {
   state = activeProfile
@@ -636,6 +676,15 @@ const directions = [functionDirection,"Choose the form that completes each sente
 const normalize = value => value.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?,]+$/,"").replace(/\s+/g," ");
 const expandNegative = value => normalize(value).replace(/\b(had|would|could|might)n't\b/g,"$1 not");
 const wordCount = value => normalize(value).split(" ").reduce((count, word) => count + (/n't$|'(?:m|re|ve|ll|d|s)$/.test(word) ? 2 : 1),0);
+
+function gradeTransformation(item,value) {
+  const count = wordCount(value);
+  const hasKey = normalize(value).split(" ").includes(item.key.toLowerCase());
+  const correct = count >= 3 && count <= 6 && (preparedSets
+    ? item.answers.some(answer=>normalize(answer)===normalize(value))
+    : hasKey && item.answers.some(answer=>expandNegative(answer)===expandNegative(value)));
+  return {count,hasKey,correct};
+}
 
 function tabBar(id,labels,current,select) {
   $(id).replaceChildren(...labels.map((label,index) => {
@@ -782,11 +831,7 @@ function render() {
       if (isTransformation) {
         if (!value.trim()) return;
         answered++;
-        const count = wordCount(value);
-        const hasKey = normalize(value).split(" ").includes(item.key.toLowerCase());
-        const correct = count >= 3 && count <= 6 && (preparedSets
-          ? item.answers.some(answer=>normalize(answer)===normalize(value))
-          : hasKey && item.answers.some(answer=>expandNegative(answer)===expandNegative(value)));
+        const {count,hasKey,correct} = gradeTransformation(item,value);
         if (correct) score++;
         const feedbackClass = correct ? "answer-correct" : "answer-incorrect";
         note.classList.add(feedbackClass);
