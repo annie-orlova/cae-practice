@@ -719,6 +719,7 @@ function render() {
   tabBar("parts",partOrder.map(id=>partNames[id]),partOrder.indexOf(part),index=>{state.part=partOrder[index];});
   $("title").textContent = `${setLabels[set]} · ${partNames[part]}`;
   const isTransformation = part === 2 || part === 4;
+  const instantFeedback = part === 3;
   $("directions").textContent = part === 3 ? meaningInstruction : isTransformation ? (transformationDirection ?? directions[2]) : directions[part];
   if (part === finalPart) {
     $("directions").append(" Press Enter in an answer field to check that answer, or use Check answers to check all filled fields.");
@@ -736,7 +737,9 @@ function render() {
   };
   const visible = single ? [[items[indexOnScreen],indexOnScreen]] : items.map((item,index) => [item,index]);
   $("exercise").classList.toggle("single-kwt",single);
-  $("exercise").querySelector('button[type="submit"], .primary').textContent = single ? "Check answer" : "Check answers";
+  const submitButton = $("exercise").querySelector('button[type="submit"], .primary');
+  submitButton.textContent = single ? "Check answer" : "Check answers";
+  submitButton.hidden = instantFeedback;
   {
     const instructions = $("instructions");
     const sheet = $("sheet");
@@ -825,6 +828,9 @@ function render() {
         input.name = `${domPrefix}q-${index}`;
         input.checked = work.answers[index] === position;
         input.onchange = () => update(index,position);
+        if (instantFeedback) input.onclick = () => {
+          if (work.answers[index] === position && !checkedAnswers(work).includes(String(index))) checkAnswer(index);
+        };
         label.append(input,choice);
         choices.append(label);
       });
@@ -832,7 +838,7 @@ function render() {
     }
     const note = document.createElement("p");
     note.className = "note";
-    if (isTransformation) note.setAttribute("role","status");
+    if (isTransformation || instantFeedback) note.setAttribute("role","status");
     row.append(note);
     if (single) {
       const retry = document.createElement("button");
@@ -855,8 +861,11 @@ function render() {
     work.completed = checkedAnswers(work).filter(key => Number(key) !== index);
     work.answers[index] = value;
     work.checked = false;
-    showResults();
-    save();
+    if (instantFeedback) checkAnswer(index);
+    else {
+      showResults();
+      save();
+    }
   }
   function checkAnswer(index) {
     if (!answeredValue(work.answers[index])) return;
@@ -887,7 +896,7 @@ function render() {
       const labels = row.querySelectorAll(".choices label");
       labels.forEach(label=>label.classList.remove("correct","incorrect"));
       const value = work.answers[index];
-      if (!(isTransformation ? checkedAnswers(work).includes(String(index)) : work.checked) || value === undefined || value === "") return;
+      if (!((isTransformation || instantFeedback) ? checkedAnswers(work).includes(String(index)) : work.checked) || value === undefined || value === "") return;
       if (isTransformation) {
         if (!value.trim()) return;
         answered++;
@@ -910,7 +919,7 @@ function render() {
         note.textContent = `Equivalent: ${item.before}${item.options[item.correct]}${item.after}`;
       }
     });
-    $("result").textContent = !single && (isTransformation ? checkedAnswers(work).length > 0 : work.checked) ? `${score} / ${rows.length} correct · ${rows.length-answered} unanswered` : "";
+    $("result").textContent = !single && ((isTransformation || instantFeedback) ? checkedAnswers(work).length > 0 : work.checked) ? `${score} / ${rows.length} correct · ${rows.length-answered} unanswered` : "";
     if (single) {
       const pending = work.reviewPending.length;
       $("kwt-position").textContent = reviewing
