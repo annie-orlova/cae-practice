@@ -169,6 +169,9 @@ footer { border-top: 1px solid var(--line); color: var(--muted); padding: 1.1rem
 }
 .practice-settings > summary:focus-visible { outline:2px solid #75618f; outline-offset:3px }
 .spelling-prompt { scroll-margin-top:1rem }
+.practice-settings .sections { margin-top:.75rem; align-items:stretch }
+.practice-settings .sections a { display:grid; gap:.45rem; align-content:start; text-align:left }
+[data-mode-count] { margin-inline-start:.35em; white-space:nowrap; font-variant-numeric:tabular-nums }
 </style>
 </head>
 <body>
@@ -335,6 +338,16 @@ function activityModes(section) {
     : [['anagram','Anagram'],['typing','Type the word'],['formation','Word Formation']];
 }
 
+function sectionProgressMarkup(section) {
+  const available = sectionSets(section);
+  const total = available.reduce((sum, id) => sum + exercises[id].length, 0);
+  const progress = available.map(activityProgress);
+  return activityModes(section).map(([mode, label]) => {
+    const completed = progress.reduce((sum, counts) => sum + counts[mode], 0);
+    return `<span class="set-progress-row"><span>${label}</span> <strong>${completed} / ${total}</strong></span>`;
+  }).join('');
+}
+
 function setView(set, section) {
   const available = sectionSets(section);
   const items = exercises[set];
@@ -343,9 +356,9 @@ function setView(set, section) {
       <summary>Practice settings · ${sections[section]} · Set ${available.indexOf(set)+1}</summary>
     <nav class="practice-tabs sections" aria-label="Practice sections">
       ${Object.entries(sections).map(([key,label]) =>
-        `<a href="#${sectionSets(key)[0]}" ${section === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
+        `<a href="#${sectionSets(key)[0]}" ${section === key ? 'aria-current="page"' : ''}><strong>${label}</strong>
+          <span class="set-progress" data-section-progress="${key}">${sectionProgressMarkup(key)}</span></a>`).join('')}
     </nav>
-    <h1 tabindex="-1">${sections[section]}</h1>
     <details class="set-picker">
       <summary>Set ${available.indexOf(set)+1} · Choose set</summary>
       <nav class="practice-tabs set-nav" aria-label="Practice sets">
@@ -597,13 +610,19 @@ function installPractice(set, section) {
     const status = setStatus(set, section, progress);
     card.closest('a').dataset.status = status;
     card.previousElementSibling.textContent = status;
+    app.querySelector('[data-section-progress="' + section + '"]').innerHTML = sectionProgressMarkup(section);
+    for (const badge of tabs.querySelectorAll('[data-mode-count]')) {
+      badge.textContent = progress[badge.dataset.modeCount] + ' / ' + items.length;
+    }
   }
   form.addEventListener('submit',updateTracker);
   form.addEventListener('input',updateTracker);
   form.querySelector('#clear-set').addEventListener('click',updateTracker);
   function drawTabs() {
+    tabs.innerHTML = activityModes(section).map(([mode,label]) =>
+      `<button type="button" data-mode="${mode}" aria-pressed="${pilotMode === mode}">${label}
+        <small data-mode-count="${mode}"></small></button>`).join('');
     updateTracker();
-    tabs.innerHTML = activityModes(section).map(([mode,label]) => `<button type="button" data-mode="${mode}" aria-pressed="${pilotMode === mode}">${label}</button>`).join('');
     form.hidden = pilotMode !== 'formation';
     panel.hidden = pilotMode === 'formation';
   }
