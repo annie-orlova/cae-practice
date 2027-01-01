@@ -161,6 +161,14 @@ footer { border-top: 1px solid var(--line); color: var(--muted); padding: 1.1rem
 .set-nav a[data-status="Completed"] { background:#e2f2e7; border-color:#a1c8ad }
 .set-nav a[aria-current="page"] { outline:2px solid #75618f; outline-offset:2px }
 .set-status { font-size:.8rem }
+.practice-settings { margin-bottom:.8rem }
+.practice-settings > summary {
+  display:list-item; width:fit-content; cursor:pointer; padding:.45rem .8rem;
+  background:#fff; color:#27354a; border:1px solid #d5dce7; border-radius:.6rem;
+  font-weight:700; font-size:.9rem;
+}
+.practice-settings > summary:focus-visible { outline:2px solid #75618f; outline-offset:3px }
+.spelling-prompt { scroll-margin-top:1rem }
 </style>
 </head>
 <body>
@@ -331,6 +339,8 @@ function setView(set, section) {
   const available = sectionSets(section);
   const items = exercises[set];
   return `
+    <details class="practice-settings">
+      <summary>Practice settings · ${sections[section]} · Set ${available.indexOf(set)+1}</summary>
     <nav class="practice-tabs sections" aria-label="Practice sections">
       ${Object.entries(sections).map(([key,label]) =>
         `<a href="#${sectionSets(key)[0]}" ${section === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
@@ -347,6 +357,7 @@ function setView(set, section) {
           <span class="set-progress" data-set-progress="${id}">${progressMarkup(id, section, progress)}</span></a>`;
       }).join('')}
       </nav>
+    </details>
     </details>
     <form id="exercise-form" autocomplete="off">
       <ol class="exercise">${items.map(([item, before, after, cue, , source], index) => `
@@ -473,7 +484,7 @@ function render(focus = true) {
   updateStorageNotice();
   if (focus) {
     window.scrollTo(0, 0);
-    app.querySelector('h1').focus({preventScroll:true});
+    app.querySelector('.practice-settings > summary').focus({preventScroll:true});
   }
 }
 
@@ -502,6 +513,7 @@ function installPractice(set, section) {
   const form = app.querySelector('#exercise-form');
   const panel = document.createElement('section');
   panel.setAttribute('aria-label', 'Spelling practice');
+  panel.tabIndex = -1;
   picker.after(tabs);
   const tracker = document.createElement('div');
   tracker.className = 'activity-tracker';
@@ -557,14 +569,24 @@ function installPractice(set, section) {
     } else return;
     save();
     draw();
+    focusWord();
+  }
+
+  function focusWord() {
     if (pilotMode === 'typing') focusTyping();
-    else tabs.querySelector('[aria-pressed="true"]').focus();
+    else panel.focus({preventScroll:true});
+    const prompt = panel.querySelector('.spelling-prompt');
+    const bounds = prompt.getBoundingClientRect();
+    if (bounds.top < 12 || bounds.bottom > window.innerHeight - 12) {
+      prompt.scrollIntoView({block:'start', behavior:'instant'});
+    }
   }
 
   function focusTyping() {
     const input = panel.querySelector('#typed-word');
-    if (!input.readOnly) input.focus();
-    else if (!panel.querySelector('#next-word').disabled) panel.querySelector('#next-word').focus();
+    if (!input.readOnly) input.focus({preventScroll:true});
+    else if (!panel.querySelector('#next-word').disabled) panel.querySelector('#next-word').focus({preventScroll:true});
+    else panel.focus({preventScroll:true});
   }
   function save() { positions[pilotMode] = index; saved.positions = positions; write(saveKey, saved); }
   function updateTracker() {
@@ -723,7 +745,7 @@ function installPractice(set, section) {
 
   document.onkeydown = event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey ||
-        !['anagram', 'typing'].includes(pilotMode) ||
+        !['quiz', 'anagram', 'typing'].includes(pilotMode) ||
         profileMenu.open || event.target.closest('select, [contenteditable]')) return;
 
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -755,8 +777,9 @@ function installPractice(set, section) {
     if (!button || pilotMode === button.dataset.mode) return;
     pilotMode = button.dataset.mode;
     draw();
-    if (pilotMode === 'typing') focusTyping();
-    else tabs.querySelector('[aria-pressed="true"]').focus();
+    app.querySelector('.practice-settings').open = false;
+    if (pilotMode === 'formation') form.querySelector('input:not(:disabled)')?.focus({preventScroll:true});
+    else focusWord();
   });
   draw();
 }
