@@ -172,6 +172,8 @@ footer { border-top: 1px solid var(--line); color: var(--muted); padding: 1.1rem
 .practice-settings .sections { margin-top:.75rem; align-items:stretch }
 .practice-settings .sections a { display:grid; gap:.45rem; align-content:start; text-align:left }
 [data-mode-count] { margin-inline-start:.35em; white-space:nowrap; font-variant-numeric:tabular-nums }
+.practice-settings .set-picker { background:#fff; color:#27354a; padding:.75rem; border-radius:.6rem }
+.practice-settings .set-picker .set-nav { margin:.6rem 0 0 }
 </style>
 </head>
 <body>
@@ -356,11 +358,11 @@ function setView(set, section) {
       <summary>Practice settings · ${sections[section]} · Set ${available.indexOf(set)+1}</summary>
     <nav class="practice-tabs sections" aria-label="Practice sections">
       ${Object.entries(sections).map(([key,label]) =>
-        `<a href="#${sectionSets(key)[0]}" ${section === key ? 'aria-current="page"' : ''}><strong>${label}</strong>
+        `<a href="#${sectionSets(key)[0]}" ${section === key ? 'aria-current="page"' : ''}><strong>${label} · ${sectionSets(key).length} sets</strong>
           <span class="set-progress" data-section-progress="${key}">${sectionProgressMarkup(key)}</span></a>`).join('')}
     </nav>
-    <details class="set-picker">
-      <summary>Set ${available.indexOf(set)+1} · Choose set</summary>
+    <div class="set-picker">
+      <strong>Choose a set · ${available.length} ${available.length === 1 ? 'set' : 'sets'}</strong>
       <nav class="practice-tabs set-nav" aria-label="Practice sets">
       ${available.map((id, i) => {
         const progress = activityProgress(id);
@@ -370,7 +372,7 @@ function setView(set, section) {
           <span class="set-progress" data-set-progress="${id}">${progressMarkup(id, section, progress)}</span></a>`;
       }).join('')}
       </nav>
-    </details>
+    </div>
     </details>
     <form id="exercise-form" autocomplete="off">
       <ol class="exercise">${items.map(([item, before, after, cue, , source], index) => `
@@ -518,7 +520,7 @@ function shuffle(values) {
 function installPractice(set, section) {
   const picker = app.querySelector('.set-picker');
   picker.querySelector('.set-nav').onclick = event => {
-    if (event.target.closest('a')) picker.open = false;
+    if (event.target.closest('a')) picker.closest('.practice-settings').open = false;
   };
   const tabs = document.createElement('nav');
   tabs.className = 'practice-tabs';
